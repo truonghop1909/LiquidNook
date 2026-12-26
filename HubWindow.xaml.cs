@@ -70,6 +70,7 @@ public partial class HubWindow : Window
         ToggleCalendar.IsChecked = _state.ShowCalendarWidget;
         ToggleAllowMove.IsChecked = _state.AllowMove;
         ToggleAutoStart.IsChecked = StartupService.IsAutoStartEnabled();
+        ToggleHideDesktopIcons.IsChecked = !DesktopImportService.AreDesktopIconsVisible();
         UserNameBox.Text = _state.UserName;
 
         ThemeLiquidClear.IsChecked = _state.Theme == GlassTheme.LiquidClear;
@@ -316,6 +317,29 @@ public partial class HubWindow : Window
         if (_isSyncing) return;
         StartupService.SetAutoStart(ToggleAutoStart.IsChecked == true);
         ShowSavedBadge();
+    }
+
+    private void HideDesktopIcons_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_isSyncing) return;
+        bool hide = ToggleHideDesktopIcons.IsChecked == true;
+        DesktopImportService.SetDesktopIconsVisible(!hide);
+        ShowSavedBadge();
+    }
+
+    private void ImportDesktopToDock_Click(object sender, RoutedEventArgs e)
+    {
+        int added = DesktopImportService.ImportAllDesktopItemsToDock(
+            _state,
+            hideDesktopIcons: true,
+            prioritizeImportedOnFreshInstall: false);
+
+        ToggleHideDesktopIcons.IsChecked = !DesktopImportService.AreDesktopIconsVisible();
+        DesktopImportStatusText.Text = added > 0
+            ? $"Đã gom thêm {added} mục từ Desktop vào Dock & ẩn icon màn hình!"
+            : "Tất cả biểu tượng trên Desktop đã có trong Dock (đã ẩn icon màn hình).";
+
+        ApplyAndSaveImmediately();
     }
 
     private void ClickRipple_Changed(object sender, RoutedEventArgs e)

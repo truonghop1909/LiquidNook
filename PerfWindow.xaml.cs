@@ -46,7 +46,11 @@ public partial class PerfWindow : Window
         SourceInitialized += PerfWindow_SourceInitialized;
         Closed += (_, _) => _sampleTimer.Stop();
         LocationChanged += (_, _) => SaveBounds();
-        SizeChanged += (_, _) => SaveBounds();
+        SizeChanged += (_, _) =>
+        {
+            UpdateResponsiveLayout();
+            SaveBounds();
+        };
         Deactivated += (_, _) =>
         {
             if (_state.PinMode == PinMode.Desktop && _hwnd != IntPtr.Zero)
@@ -63,10 +67,67 @@ public partial class PerfWindow : Window
         NativeInterop.SetBlurEffect(_hwnd, NativeInterop.AccentState.ACCENT_DISABLED, 0);
 
         RefreshAppearance();
+        UpdateResponsiveLayout();
         _monitor.Sample();
         UpdateMetrics();
         _sampleTimer.Start();
         _isInitializing = false;
+    }
+
+    /// <summary>
+    /// Smoothly adapts ring gauge sizes, gaps, and CPU TEMP label length when the user resizes
+    /// System Monitor down to compact widths (360-415px) so temperature &amp; graph labels never collide or clip.
+    /// </summary>
+    private void UpdateResponsiveLayout()
+    {
+        double w = ActualWidth > 0 ? ActualWidth : Width;
+        double h = ActualHeight > 0 ? ActualHeight : Height;
+
+        // Scale gauges proportionally when compact so the right Temp/Graph column always stays roomy
+        double gaugeByW = Math.Clamp((w - 175.0) / 2.25, 68.0, 88.0);
+        double gaugeByH = Math.Clamp(h - 108.0, 68.0, 88.0);
+        double gaugeSize = Math.Round(Math.Min(gaugeByW, gaugeByH));
+
+        if (CpuGaugeBox is not null)
+        {
+            CpuGaugeBox.Width = gaugeSize;
+            CpuGaugeBox.Height = gaugeSize;
+        }
+        if (RamGaugeBox is not null)
+        {
+            RamGaugeBox.Width = gaugeSize;
+            RamGaugeBox.Height = gaugeSize;
+        }
+
+        bool isCompact = w < 395.0;
+        if (GaugeGapCol is not null)
+            GaugeGapCol.Width = new GridLength(isCompact ? 9 : 12);
+        if (RightGapCol is not null)
+            RightGapCol.Width = new GridLength(isCompact ? 10 : 14);
+        if (MainContentGrid is not null)
+            MainContentGrid.Margin = isCompact ? new Thickness(14, 13, 14, 13) : new Thickness(18, 14, 18, 15);
+
+        if (TempSubLabel is not null && TempValueText is not null)
+        {
+            double tempCardW = TempCard is { ActualWidth: > 10 } ? TempCard.ActualWidth : (w - 36 - gaugeSize * 2 - (isCompact ? 20 : 26));
+            if (tempCardW < 102.0)
+            {
+                TempSubLabel.Visibility = Visibility.Collapsed;
+                TempValueText.FontSize = 14.0;
+            }
+            else if (tempCardW < 134.0)
+            {
+                TempSubLabel.Visibility = Visibility.Visible;
+                TempSubLabel.Text = "TEMP";
+                TempValueText.FontSize = 14.0;
+            }
+            else
+            {
+                TempSubLabel.Visibility = Visibility.Visible;
+                TempSubLabel.Text = "CPU TEMP";
+                TempValueText.FontSize = 15.0;
+            }
+        }
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)

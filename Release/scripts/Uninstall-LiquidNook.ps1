@@ -37,6 +37,48 @@ foreach ($store in @('Cert:\LocalMachine\My', 'Cert:\LocalMachine\Root', 'Cert:\
     Get-ChildItem -Path $store | Where-Object { $_.Subject -eq $certSubject } | Remove-Item -Force
 }
 
+# Restore Windows Desktop icons to visible so user gets their clean Desktop icons back immediately
+try {
+    Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name 'HideIcons' -Value 0 -Type DWord
+    Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class DesktopRestore {
+    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern IntPtr FindWindowW(string cls, string title);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern IntPtr FindWindowExW(IntPtr p, IntPtr c, string cls, string title);
+    [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowsProc fn, IntPtr lp);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetClassNameW(IntPtr h, StringBuilder sb, int n);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] private static extern IntPtr SendMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    public static void ShowIcons() {
+        IntPtr defView = IntPtr.Zero, listView = IntPtr.Zero;
+        IntPtr progman = FindWindowW("Progman", null);
+        if (progman != IntPtr.Zero) defView = FindWindowExW(progman, IntPtr.Zero, "SHELLDLL_DefView", null);
+        if (defView == IntPtr.Zero) {
+            var sb = new StringBuilder(32);
+            EnumWindows((h, _) => {
+                sb.Clear();
+                if (GetClassNameW(h, sb, sb.Capacity) > 0 && sb.ToString() == "WorkerW") {
+                    IntPtr d = FindWindowExW(h, IntPtr.Zero, "SHELLDLL_DefView", null);
+                    if (d != IntPtr.Zero) { defView = d; return false; }
+                }
+                return true;
+            }, IntPtr.Zero);
+        }
+        if (defView != IntPtr.Zero) {
+            listView = FindWindowExW(defView, IntPtr.Zero, "SysListView32", null);
+            if (listView != IntPtr.Zero && !IsWindowVisible(listView))
+                SendMessageW(defView, 0x0111, new IntPtr(0x7402), IntPtr.Zero);
+        }
+    }
+}
+"@ -ErrorAction SilentlyContinue
+    [DesktopRestore]::ShowIcons()
+    Write-Host "Da hien lai cac bieu tuong tren man hinh Desktop." -ForegroundColor Green
+} catch {}
+
 # Ask whether to delete saved notes
 if (Test-Path $dataDir) {
     $ans = Read-Host "Ban co muon XOA luon du lieu ghi chu da luu khong? (y/N)"

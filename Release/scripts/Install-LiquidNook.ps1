@@ -35,7 +35,7 @@ try {
         (Get-ChildItem -Path $desktopRuntimeDir -Directory -Filter '10.*' -ErrorAction SilentlyContinue).Count -gt 0
     )
     if (-not $hasNet10Desktop) {
-        Write-Host "[0/6] May chua co .NET 10 Desktop Runtime — dang tu dong cai qua winget..." -ForegroundColor Yellow
+        Write-Host "[0/6] May chua co .NET 10 Desktop Runtime - dang tu dong cai qua winget..." -ForegroundColor Yellow
         $winget = Get-Command winget -ErrorAction SilentlyContinue
         if ($winget) {
             & $winget.Source install --id Microsoft.DotNet.DesktopRuntime.10 --silent --accept-package-agreements --accept-source-agreements
@@ -165,12 +165,17 @@ try {
     $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
     Set-ItemProperty -Path $runKey -Name 'LiquidNookWidget' -Value "`"$installedExe`""
 
-    # 6. Launch Liquid Nook via explorer.exe so it starts non-elevated (asInvoker + UIAccess token)
-    Write-Host "[6/6] Dang khoi chay $appName voi che do UIAccess..." -ForegroundColor Green
+    # 6. Schedule one-shot Desktop -> Liquid Dock import & auto-hide Desktop icons on launch
+    $dataDir = Join-Path $env:LOCALAPPDATA 'LiquidNook'
+    New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+    Set-Content -Path (Join-Path $dataDir '.pending_desktop_import') -Value '1' -Encoding ASCII -Force
+
+    # Launch Liquid Nook via explorer.exe so it starts non-elevated (asInvoker + UIAccess token)
+    Write-Host "[6/6] Dang khoi chay $appName, tu dong gom icon Desktop vao Dock & an icon man hinh..." -ForegroundColor Green
     Start-Process -FilePath 'explorer.exe' -ArgumentList "`"$installedExe`""
 
     Write-Host ""
-    Write-Host "Cai dat hoan tat! Vien LED Neon se luon noi ngoai cung tren ca Taskbar & Start Menu." -ForegroundColor Green
+    Write-Host "Cai dat hoan tat! Tat ca app/shortcut Desktop da duoc gom vao Liquid Dock va an gon man hinh." -ForegroundColor Green
     Start-Sleep -Seconds 3
 }
 catch {

@@ -11,6 +11,10 @@ Trinh cai dat se tu dong:
   - Kiem tra va tu dong cai .NET 10 Desktop Runtime (neu may chua co).
   - Cai dat vao C:\Program Files\LiquidNook va ky so cuc bo (UIAccess)
     de vien LED Neon luon noi ngoai cung tren ca Taskbar & Start Menu.
+  - Tu dong gom toan bo app, shortcut, file, thu muc & bieu tuong he thong
+    tren Desktop vao Liquid Dock (tu tao shortcut cho muc chua co shortcut)
+    roi an gon bieu tuong tren man hinh Desktop (co the bat/tat lai trong Hub
+    va tu dong khoi phuc khi go cai dat).
   - Tao shortcut tren Desktop, Start Menu va bat tu khoi dong cung Windows.
   - Tu dong mo Liquid Nook ngay sau khi cai xong.
 

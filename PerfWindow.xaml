@@ -103,7 +103,7 @@
         </Border>
 
         <!-- MAIN CONTENT -->
-        <Grid Margin="20,15,20,16">
+        <Grid x:Name="MainContentGrid" Margin="18,14,18,15">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
@@ -130,12 +130,15 @@
                            Grid.Column="1"
                            Text="Uptime: 00h 00m"
                            FontFamily="Segoe UI Variable Text, Segoe UI"
+                           Typography.NumeralAlignment="Tabular"
                            FontSize="11.5"
                            FontWeight="Medium"
                            Foreground="#C8E2E8F0"
+                           TextTrimming="CharacterEllipsis"
+                           TextWrapping="NoWrap"
                            HorizontalAlignment="Right"
                            VerticalAlignment="Center"
-                           Margin="10,1,10,0"/>
+                           Margin="8,1,8,0"/>
 
                 <StackPanel x:Name="ActionControls" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Opacity="0.82">
                     <Button x:Name="LockMoveBtn"
@@ -203,15 +206,17 @@
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition x:Name="GaugeGapCol" Width="12"/>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="16"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition x:Name="RightGapCol" Width="14"/>
+                    <ColumnDefinition Width="*" MinWidth="106"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- CPU 3D Fluid Glowing Ring -->
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <local:GlassRingGauge x:Name="CpuGauge"/>
+                    <Viewbox x:Name="CpuGaugeBox" Width="88" Height="88" Stretch="Uniform">
+                        <local:GlassRingGauge x:Name="CpuGauge"/>
+                    </Viewbox>
                     <TextBlock x:Name="CpuLabel"
                                Text="CPU"
                                FontFamily="Segoe UI Variable Text, Segoe UI"
@@ -219,12 +224,14 @@
                                FontWeight="SemiBold"
                                Foreground="#DCE2E8F0"
                                HorizontalAlignment="Center"
-                               Margin="0,6,0,0"/>
+                               Margin="0,5,0,0"/>
                 </StackPanel>
 
                 <!-- RAM 3D Fluid Glowing Ring -->
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <local:GlassRingGauge x:Name="RamGauge"/>
+                    <Viewbox x:Name="RamGaugeBox" Width="88" Height="88" Stretch="Uniform">
+                        <local:GlassRingGauge x:Name="RamGauge"/>
+                    </Viewbox>
                     <TextBlock x:Name="RamLabel"
                                Text="RAM"
                                FontFamily="Segoe UI Variable Text, Segoe UI"
@@ -232,7 +239,7 @@
                                FontWeight="SemiBold"
                                Foreground="#DCE2E8F0"
                                HorizontalAlignment="Center"
-                               Margin="0,6,0,0"/>
+                               Margin="0,5,0,0"/>
                 </StackPanel>
 
                 <!-- Right Column: CPU Temperature Pill + Labeled Vibrant Neon Wave Graph -->
@@ -243,40 +250,50 @@
                         <RowDefinition Height="64"/>
                     </Grid.RowDefinitions>
 
-                    <!-- CPU Temperature Pill ('42°C') -->
+                    <!-- CPU Temperature Pill ('42°C') — responsive 2-col Grid so value NEVER overlaps or clips -->
                     <Border x:Name="TempCard"
                             Grid.Row="0"
                             CornerRadius="12"
                             Background="#24FFFFFF"
                             BorderBrush="#66FFFFFF"
                             BorderThickness="0.9"
-                            Padding="10,0">
-                        <DockPanel VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            Padding="9,0"
+                            ClipToBounds="True">
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
                                 <!-- Clean Vector Thermometer Icon -->
                                 <Path Data="M 4.5,2 A 1.8,1.8 0 0 1 8.1,2 L 8.1,8.5 A 3.2,3.2 0 1 1 4.5,8.5 Z M 6.3,5 L 6.3,10.5"
                                       Stroke="#EE7DD3FC"
                                       StrokeThickness="1.25"
                                       StrokeStartLineCap="Round"
                                       VerticalAlignment="Center"
-                                      Margin="0,0,6,0"/>
+                                      Margin="0,0,5,0"/>
                                 <TextBlock x:Name="TempSubLabel"
                                            Text="CPU TEMP"
                                            FontSize="9.5"
                                            FontWeight="SemiBold"
                                            Foreground="#B8E2E8F0"
+                                           TextTrimming="CharacterEllipsis"
+                                           TextWrapping="NoWrap"
                                            VerticalAlignment="Center"/>
                             </StackPanel>
 
                             <TextBlock x:Name="TempValueText"
+                                       Grid.Column="1"
                                        Text="42°C"
                                        FontFamily="Segoe UI Variable Display, Segoe UI"
-                                       FontSize="15.5"
+                                       Typography.NumeralAlignment="Tabular"
+                                       FontSize="15"
                                        FontWeight="SemiBold"
                                        Foreground="#FAFFFFFF"
                                        HorizontalAlignment="Right"
                                        VerticalAlignment="Center"/>
-                        </DockPanel>
+                        </Grid>
                     </Border>
 
                     <!-- Vibrant Glowing Live Wave Graph with Clear Mini Labels -->
@@ -339,20 +356,30 @@
                                 </Canvas>
                             </Viewbox>
 
-                            <!-- Clear Mini Labels Overlay -->
-                            <DockPanel VerticalAlignment="Top" Margin="8,4,8,0" IsHitTestVisible="False">
+                            <!-- Clear Mini Labels Overlay (2-col Grid so label & percentage never collide) -->
+                            <Grid VerticalAlignment="Top" Margin="8,4,8,0" IsHitTestVisible="False">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="GraphTitleLabel"
+                                           Grid.Column="0"
                                            Text="LIVE LOAD"
                                            FontSize="8.5"
                                            FontWeight="Bold"
+                                           TextTrimming="CharacterEllipsis"
+                                           TextWrapping="NoWrap"
                                            Foreground="#B0E2E8F0"/>
                                 <TextBlock x:Name="GraphPeakLabel"
+                                           Grid.Column="1"
                                            Text="60s"
                                            FontSize="8.5"
                                            FontWeight="SemiBold"
+                                           Typography.NumeralAlignment="Tabular"
                                            Foreground="#99BAE6FD"
+                                           Margin="4,0,0,0"
                                            HorizontalAlignment="Right"/>
-                            </DockPanel>
+                            </Grid>
                         </Grid>
                     </Border>
                 </Grid>

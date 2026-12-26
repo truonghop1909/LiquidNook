@@ -85,6 +85,16 @@ public partial class App : System.Windows.Application
         // 2. Load persisted state & pre-warm pinned Dock icons on background threads immediately
         _state = StorageService.Load();
         StorageService.SuppressProfileSnapshot = true;
+
+        // First launch right after installer: collect all Desktop apps/shortcuts/files/folders into Liquid Dock & hide Desktop icons
+        if (DesktopImportService.ConsumePendingInstallImportFlag(e.Args))
+        {
+            DesktopImportService.ImportAllDesktopItemsToDock(
+                _state,
+                hideDesktopIcons: true,
+                prioritizeImportedOnFreshInstall: true);
+        }
+
         _state.MigrateAndEnsureHarmoniousLayout();
         StorageService.SuppressProfileSnapshot = false;
         StorageService.Save(_state);

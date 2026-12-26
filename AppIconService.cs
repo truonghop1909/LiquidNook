@@ -223,6 +223,32 @@ internal static class AppIconService
         }
     }
 
+    private static (string? IconPath, int IconIndex) ResolveUrlShortcutIcon(string urlPath)
+    {
+        try
+        {
+            string? iconFile = null;
+            int iconIndex = 0;
+            foreach (string rawLine in File.ReadLines(urlPath))
+            {
+                string line = rawLine.Trim();
+                if (line.StartsWith("IconFile=", StringComparison.OrdinalIgnoreCase))
+                {
+                    iconFile = Environment.ExpandEnvironmentVariables(line["IconFile=".Length..].Trim().Trim('"'));
+                }
+                else if (line.StartsWith("IconIndex=", StringComparison.OrdinalIgnoreCase))
+                {
+                    _ = int.TryParse(line["IconIndex=".Length..].Trim(), out iconIndex);
+                }
+            }
+            return (string.IsNullOrWhiteSpace(iconFile) ? null : iconFile, iconIndex);
+        }
+        catch
+        {
+            return (null, 0);
+        }
+    }
+
     private static ImageSource? ExtractFromExecutableOrIcon(string filePath, int iconIndex)
     {
         if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath)) return null;
@@ -282,6 +308,17 @@ internal static class AppIconService
 
                     if (File.Exists(targetPath) || Directory.Exists(targetPath))
                         path = targetPath;
+                }
+            }
+
+            // 1b. For .url internet/Steam shortcuts: read IconFile / IconIndex directly for crisp 48x48 icons
+            if (ext == ".url" && File.Exists(path))
+            {
+                var (urlIconPath, urlIconIndex) = ResolveUrlShortcutIcon(path);
+                if (!string.IsNullOrWhiteSpace(urlIconPath))
+                {
+                    var fromUrlIcon = ExtractFromExecutableOrIcon(urlIconPath, urlIconIndex);
+                    if (fromUrlIcon is not null) return fromUrlIcon;
                 }
             }
 

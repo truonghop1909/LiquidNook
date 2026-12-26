@@ -1051,6 +1051,39 @@
                                 </StackPanel>
                             </Border>
 
+                            <Border CornerRadius="14" Background="#16FFFFFF" BorderBrush="#30FFFFFF" BorderThickness="0.9" Padding="15,12" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="BIỂU TƯỢNG DESKTOP &amp; LIQUID DOCK" FontSize="11" FontWeight="Bold" Foreground="#99BAE6FD" Margin="0,0,0,8"/>
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,10,0">
+                                            <TextBlock Text="🖥️ Ẩn biểu tượng trên màn hình Desktop" FontSize="12.5" FontWeight="SemiBold" Foreground="#F8FFFFFF"/>
+                                            <TextBlock Text="Ẩn sạch icon Desktop để màn hình gọn đẹp (tự khôi phục khi gỡ app)" FontSize="11" Foreground="#A0E2E8F0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ToggleHideDesktopIcons" Grid.Column="1" Style="{StaticResource GlassToggle}" VerticalAlignment="Center" Click="HideDesktopIcons_Changed"/>
+                                    </Grid>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,10,0">
+                                            <TextBlock Text="Gom toàn bộ app &amp; shortcut Desktop vào Dock" FontSize="12.5" FontWeight="SemiBold" Foreground="#F8FFFFFF"/>
+                                            <TextBlock x:Name="DesktopImportStatusText" Text="Tự tạo shortcut cho file/thư mục chưa hỗ trợ rồi đưa vào Dock" FontSize="11" Foreground="#A0E2E8F0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1"
+                                                Content="📥 Gom vào Dock"
+                                                Style="{StaticResource GlassActionBtn}"
+                                                Click="ImportDesktopToDock_Click"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
                             <Border CornerRadius="14" Background="#16FFFFFF" BorderBrush="#30FFFFFF" BorderThickness="0.9" Padding="15,12">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
