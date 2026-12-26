@@ -1,0 +1,325 @@
+<Window x:Class="LiquidNook.ClockWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LiquidNook"
+        Title="Liquid Clock"
+        Width="360"
+        Height="235"
+        MinWidth="280"
+        MinHeight="195"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+    <Grid Margin="6">
+        <Border CornerRadius="22" Background="#03000000" IsHitTestVisible="False">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.28" Color="#020617"/>
+            </Border.Effect>
+        </Border>
+
+        <!-- Layer 1: Thick 6px Optical Liquid Glass Wall + Chromatic Dispersion -->
+        <Border x:Name="GlassBodyBorder"
+                CornerRadius="22"
+                BorderThickness="1.25">
+            <Border.Background>
+                <LinearGradientBrush x:Name="GlassBodyBrush" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#34FFFFFF" Offset="0.0"/>
+                    <GradientStop Color="#161E293B" Offset="0.48"/>
+                    <GradientStop Color="#2C93C5FD" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.BorderBrush>
+                <LinearGradientBrush x:Name="OuterRimBrush" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#F2FFFFFF" Offset="0.0"/>
+                    <GradientStop Color="#66BAE6FD" Offset="0.35"/>
+                    <GradientStop Color="#48C084FC" Offset="0.70"/>
+                    <GradientStop Color="#D8E0F2FE" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
+
+        <Border CornerRadius="20.2" Margin="1.8" BorderThickness="1.3" IsHitTestVisible="False">
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#5238BDF8" Offset="0.0"/>
+                    <GradientStop Color="#14FFFFFF" Offset="0.45"/>
+                    <GradientStop Color="#52C084FC" Offset="0.82"/>
+                    <GradientStop Color="#6038BDF8" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
+
+        <Border CornerRadius="18.6" Margin="3.3" BorderThickness="1.4" BorderBrush="#1A020617" IsHitTestVisible="False"/>
+
+        <!-- Layer 2: Diagonal Sapphire Crystal Gloss Glint -->
+        <Border CornerRadius="17" Margin="5" IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0.1,0" EndPoint="0.9,1">
+                    <GradientStop Color="#1AFFFFFF" Offset="0.0"/>
+                    <GradientStop Color="#00FFFFFF" Offset="0.34"/>
+                    <GradientStop Color="#14FFFFFF" Offset="0.48"/>
+                    <GradientStop Color="#00FFFFFF" Offset="0.64"/>
+                    <GradientStop Color="#22C084FC" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Layer 3: Wet-Glass Curved Upper Meniscus Specular Sheen -->
+        <Border Height="68"
+                VerticalAlignment="Top"
+                CornerRadius="17,17,56,56"
+                Margin="5,5,5,0"
+                IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush x:Name="SheenBrush" StartPoint="0.45,0" EndPoint="0.52,1">
+                    <GradientStop Color="#44FFFFFF" Offset="0.0"/>
+                    <GradientStop Color="#12FFFFFF" Offset="0.48"/>
+                    <GradientStop Color="#00FFFFFF" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Layer 4: Bottom Inner Caustic Glass Refraction -->
+        <Border Height="20"
+                VerticalAlignment="Bottom"
+                CornerRadius="0,0,17,17"
+                Margin="5,0,5,5"
+                IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush x:Name="CausticBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                    <GradientStop Color="#00FFFFFF" Offset="0.0"/>
+                    <GradientStop Color="#26E0F2FE" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Layer 5: Inner Sculpted Glass Lip -->
+        <Border CornerRadius="17.2"
+                Margin="4.8"
+                BorderThickness="1.0"
+                IsHitTestVisible="False">
+            <Border.BorderBrush>
+                <LinearGradientBrush x:Name="InnerRimBrush" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#B8FFFFFF" Offset="0"/>
+                    <GradientStop Color="#28FFFFFF" Offset="0.5"/>
+                    <GradientStop Color="#80E0F2FE" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
+
+        <!-- Clock Content -->
+        <Grid Margin="18,14,18,14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Top Greeting + Lock/Menu indicator -->
+            <Grid Grid.Row="0" Margin="2,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock x:Name="GreetingLine1"
+                               Text="Morning Nata,"
+                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                               FontSize="13.5"
+                               FontWeight="Normal"
+                               Foreground="#CCFFFFFF"/>
+                    <TextBlock x:Name="GreetingLine2"
+                               Text="Rise and shine!"
+                               FontFamily="Segoe UI Variable Display, Segoe UI"
+                               FontSize="15.5"
+                               FontWeight="SemiBold"
+                               Foreground="#FAFFFFFF"
+                               Margin="0,1,0,0"/>
+                </StackPanel>
+
+                <!-- Move/Lock & Hub quick buttons -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button x:Name="LockMoveBtn"
+                            Width="28" Height="28"
+                            Margin="0,0,6,0"
+                            Cursor="Hand"
+                            ToolTip="Khóa / Cho phép di chuyển widget"
+                            Click="LockMoveBtn_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="B" CornerRadius="14"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="1">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="B" Property="Background" Value="#48FFFFFF"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <TextBlock x:Name="LockIconText" Text="✥" FontSize="13" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                    </Button>
+
+                    <Button x:Name="HubBtn"
+                            Width="28" Height="28"
+                            Cursor="Hand"
+                            ToolTip="Mở bảng quản lý Widget"
+                            Click="HubBtn_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="B" CornerRadius="14"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="1">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="B" Property="Background" Value="#48FFFFFF"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="3" Height="3" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,2,0"/>
+                            <Ellipse Width="3" Height="3" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,2,0"/>
+                            <Ellipse Width="3" Height="3" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Centerpiece Liquid Glass Capsule with 7-Segment Digits -->
+            <Border x:Name="ClockCapsule"
+                    Grid.Row="1"
+                    CornerRadius="22"
+                    BorderThickness="0.9"
+                    Padding="18,12">
+                <Border.Background>
+                    <LinearGradientBrush x:Name="CapsuleBgBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#16FFFFFF" Offset="0"/>
+                        <GradientStop Color="#06FFFFFF" Offset="0.5"/>
+                        <GradientStop Color="#12FFFFFF" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.BorderBrush>
+                    <LinearGradientBrush x:Name="CapsuleBorderBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#A8FFFFFF" Offset="0"/>
+                        <GradientStop Color="#28FFFFFF" Offset="0.35"/>
+                        <GradientStop Color="#12FFFFFF" Offset="0.7"/>
+                        <GradientStop Color="#66FFFFFF" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="22"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <local:SevenSegmentDigit x:Name="DigitH1" Grid.Column="0"/>
+                    <local:SevenSegmentDigit x:Name="DigitH2" Grid.Column="2"/>
+
+                    <!-- Blinking Liquid Glass Colon -->
+                    <StackPanel x:Name="ColonPanel" Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Ellipse x:Name="ColonTop" Width="7" Height="7" Fill="#D8FFFFFF" Margin="0,0,0,14"/>
+                        <Ellipse x:Name="ColonBot" Width="7" Height="7" Fill="#D8FFFFFF"/>
+                    </StackPanel>
+
+                    <local:SevenSegmentDigit x:Name="DigitM1" Grid.Column="4"/>
+                    <local:SevenSegmentDigit x:Name="DigitM2" Grid.Column="6"/>
+                </Grid>
+            </Border>
+
+            <!-- Bottom Glass Pills (Date + 24h/12h toggle) -->
+            <Grid Grid.Row="2" Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Glass Pill (Date) -->
+                <Border x:Name="DatePill"
+                        Grid.Column="0"
+                        CornerRadius="15"
+                        BorderThickness="1"
+                        Padding="14,5"
+                        Background="#18FFFFFF"
+                        BorderBrush="#88FFFFFF">
+                    <TextBlock x:Name="DateText"
+                               Text="Thứ Năm, 24/12"
+                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                               FontSize="12"
+                               FontWeight="Medium"
+                               Foreground="#F0FFFFFF"
+                               VerticalAlignment="Center"/>
+                </Border>
+
+                <!-- Right Pill (24h / AM-PM toggle) -->
+                <Button x:Name="FormatPillBtn"
+                        Grid.Column="2"
+                        Cursor="Hand"
+                        ToolTip="Chuyển đổi định dạng 24h / 12h"
+                        Click="FormatPillBtn_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Pill"
+                                    CornerRadius="15"
+                                    BorderThickness="1"
+                                    Padding="12,5"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Pill" Property="Background" Value="#3CFFFFFF"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <TextBlock x:Name="FormatText"
+                               Text="24H"
+                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                </Button>
+            </Grid>
+        </Grid>
+
+        <Thumb x:Name="ResizeThumb"
+               Width="18" Height="18"
+               HorizontalAlignment="Right" VerticalAlignment="Bottom"
+               Cursor="SizeNWSE"
+               Opacity="0.45"
+               DragDelta="ResizeThumb_DragDelta">
+            <Thumb.Template>
+                <ControlTemplate TargetType="Thumb">
+                    <Grid Background="Transparent">
+                        <Path Data="M 14,6 L 6,14 M 14,10 L 10,14"
+                              Stroke="#AAFFFFFF" StrokeThickness="1.3"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </Grid>
+                </ControlTemplate>
+            </Thumb.Template>
+        </Thumb>
+    </Grid>
+</Window>

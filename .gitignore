@@ -1,0 +1,19 @@
+# .NET / Visual Studio build outputs
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+*.pdb
+
+# Built release binaries & archive packages (upload .zip to GitHub Releases instead)
+Release/app/
+*.zip
+*.cer
+*.pfx
+
+# OS & editor files
+Thumbs.db
+Desktop.ini
+.DS_Store

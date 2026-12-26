@@ -1,0 +1,39 @@
+===========================================================
+   LIQUID NOOK v4.4.0 — Liquid Glass Desktop Suite (Windows)
+===========================================================
+
+CACH CAI DAT (CHI 1 CU CLICK):
+  1. Giai nen toan bo file ZIP nay ra mot thu muc bat ky.
+  2. Bam dup vao file:  Install-LiquidNook.bat
+  3. Chon "Yes" khi Windows hoi quyen Administrator (chi 1 lan duy nhat).
+
+Trinh cai dat se tu dong:
+  - Kiem tra va tu dong cai .NET 10 Desktop Runtime (neu may chua co).
+  - Cai dat vao C:\Program Files\LiquidNook va ky so cuc bo (UIAccess)
+    de vien LED Neon luon noi ngoai cung tren ca Taskbar & Start Menu.
+  - Tao shortcut tren Desktop, Start Menu va bat tu khoi dong cung Windows.
+  - Tu dong mo Liquid Nook ngay sau khi cai xong.
+
+TINH NANG NOI BAT TRONG v4.4.0:
+  - Neon Border GPU (Direct3D 11 + HLSL + DirectComposition):
+      * 4 goc ngoai vuong khit 0px, bo goc trong & quang sang dong tam muot.
+      * Bo mau Luxury Dual-Tone dong bo cung System Monitor CPU/RAM.
+      * 3 che do: Vien tinh diu (~0% CPU/GPU), RGB chuyen mau cham, LED theo nhac.
+      * UIAccess giup vien LED luon noi tren ca Taskbar & Start Menu.
+  - Click Ripple (modules/ripple):
+      * Gon song kinh mo 1.5px tan muot trong 0.4s, ~0% CPU khi ranh.
+      * Ho tro 3 che do mau (Trang kinh, Dong bo Vien Neon, Hex tu do),
+        chinh kich thuoc/do mo va tuy chon chuot phai trong Hub.
+  - Taskbar Pomodoro Pill: khoa cung kich thuoc co dinh, so thang hang (tabular),
+    khong bi gian ngang hay giat giay; tooltip chi tiet noi phia tren.
+  - Aquarium Mode: giu chuot trai dung yen 5 giay tha thuc an cho ca ngay lap tuc.
+  - Day du cac widget Liquid Glass: Writing Nook, Dong ho Tron/So,
+    System Monitor 3D, Liquid Dock, Google Calendar & Auto Layout 1-2 man hinh.
+
+PHIM TAT NHANH:
+  - F10 : Bat / Tat vien LED Neon
+  - F9  : Bat / Tat che do Focus Mode (Pomodoro + Vien Ocean Blue tinh diu)
+
+GO CAI DAT:
+  - Chay Uninstall-LiquidNook.bat (hoac go trong Windows Settings -> Installed Apps).
+  - Trinh go cai dat se xoa sach file, registry, shortcut va chung chi cuc bo.

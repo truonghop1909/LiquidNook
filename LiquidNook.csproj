@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>LiquidNook</AssemblyName>
+    <RootNamespace>LiquidNook</RootNamespace>
+    <ApplicationIcon>Assets\LiquidNook.ico</ApplicationIcon>
+
+    <!-- Application Metadata -->
+    <Version>4.4.0</Version>
+    <AssemblyVersion>4.4.0.0</AssemblyVersion>
+    <FileVersion>4.4.0.0</FileVersion>
+    <Product>Liquid Nook</Product>
+    <Title>Liquid Nook — Desktop Note Widget</Title>
+    <Description>Ultra-lightweight Liquid Glass desktop sticky note widget for Windows 11</Description>
+    <Authors>LiquidNook</Authors>
+    <Copyright>Copyright © 2026 LiquidNook</Copyright>
+
+    <!-- RAM & GC optimizations: Background Workstation GC avoids stop-the-world animation freezes while keeping RAM low -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
+    <GCConserveMemory>7</GCConserveMemory>
+    <TieredCompilation>true</TieredCompilation>
+    <TieredQuickJitForLoops>false</TieredQuickJitForLoops>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <!-- Opt-in official Windows uiAccess="true" manifest for C:\Program Files signed installs -->
+  <PropertyGroup Condition="'$(EnableUiAccess)' == 'true'">
+    <ApplicationManifest>app.uiaccess.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+</Project>

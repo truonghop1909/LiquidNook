@@ -1,0 +1,1091 @@
+<Window x:Class="LiquidNook.CalendarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Google Calendar"
+        Width="345"
+        Height="330"
+        MinWidth="295"
+        MinHeight="235"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        MouseRightButtonUp="Window_MouseRightButtonUp"
+        MouseEnter="Window_MouseEnter"
+        MouseLeave="Window_MouseLeave">
+
+    <Window.Resources>
+        <!-- Compact Liquid Glass Tooltip -->
+        <Style x:Key="CalTooltip" TargetType="ToolTip">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="HasDropShadow" Value="False"/>
+            <Setter Property="Placement" Value="Top"/>
+            <Setter Property="VerticalOffset" Value="-6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToolTip">
+                        <Border CornerRadius="8"
+                                Padding="9,4"
+                                Background="#E60F172A"
+                                BorderThickness="0.9">
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#A6FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#26FFFFFF" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
+                            <TextBlock Text="{TemplateBinding Content}"
+                                       Foreground="#FAFFFFFF"
+                                       FontFamily="Segoe UI Variable Text, Segoe UI"
+                                       FontSize="11.2"
+                                       MaxWidth="260"
+                                       TextWrapping="Wrap"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Hover-Only Header Icon Button -->
+        <Style x:Key="CalIconBtn" TargetType="Button">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" CornerRadius="8" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#32FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#48FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Glass Pill Button for Settings & Mini Month -->
+        <Style x:Key="CalPillBtn" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#F5FFFFFF"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                CornerRadius="11"
+                                Background="#20FFFFFF"
+                                BorderThickness="0.9"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#72FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#20FFFFFF" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#36FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#4AFFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.48"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Primary Luminous Liquid Glass CTA Button -->
+        <Style x:Key="CalPrimaryBtn" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#FFFFFFFF"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,7.5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                CornerRadius="12"
+                                BorderThickness="1"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#CC0284C7" Offset="0"/>
+                                    <GradientStop Color="#CC38BDF8" Offset="0.55"/>
+                                    <GradientStop Color="#CC6366F1" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#EEFFFFFF" Offset="0"/>
+                                    <GradientStop Color="#66BAE6FD" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.92"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.82"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Danger Soft Glass Pill Button -->
+        <Style x:Key="CalDangerBtn" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#FFFCA5A5"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="11,7"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                CornerRadius="12"
+                                Background="#2CEF4444"
+                                BorderBrush="#66FCA5A5"
+                                BorderThickness="0.9"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#48EF4444"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Rounded Liquid Glass TextBox with Focus Glow & Crisp Alignment -->
+        <Style x:Key="CalGlassTextBox" TargetType="TextBox">
+            <Setter Property="Foreground" Value="#FAFFFFFF"/>
+            <Setter Property="CaretBrush" Value="#FF7DD3FC"/>
+            <Setter Property="SelectionBrush" Value="#7738BDF8"/>
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="BoxBorder"
+                                CornerRadius="10"
+                                Background="#1CFFFFFF"
+                                BorderBrush="#38FFFFFF"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                SnapsToDevicePixels="True">
+                            <Grid VerticalAlignment="Center">
+                                <ScrollViewer x:Name="PART_ContentHost"
+                                              VerticalAlignment="Center"
+                                              Focusable="False"
+                                              HorizontalScrollBarVisibility="Hidden"
+                                              VerticalScrollBarVisibility="Hidden"/>
+                                <TextBlock x:Name="Placeholder"
+                                           Text="{TemplateBinding Tag}"
+                                           Margin="11,0,10,0"
+                                           VerticalAlignment="Center"
+                                           Foreground="#64CBD5E1"
+                                           FontSize="{TemplateBinding FontSize}"
+                                           TextTrimming="CharacterEllipsis"
+                                           IsHitTestVisible="False"
+                                           Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BoxBorder" Property="Background" Value="#25FFFFFF"/>
+                                <Setter TargetName="BoxBorder" Property="BorderBrush" Value="#58FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="BoxBorder" Property="Background" Value="#2AFFFFFF"/>
+                                <Setter TargetName="BoxBorder" Property="BorderBrush" Value="#CC38BDF8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Rounded Liquid Glass PasswordBox -->
+        <Style x:Key="CalGlassPasswordBox" TargetType="PasswordBox">
+            <Setter Property="Foreground" Value="#FAFFFFFF"/>
+            <Setter Property="CaretBrush" Value="#FF7DD3FC"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border x:Name="BoxBorder"
+                                CornerRadius="10"
+                                Background="#1CFFFFFF"
+                                BorderBrush="#38FFFFFF"
+                                BorderThickness="1">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BoxBorder" Property="BorderBrush" Value="#58FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="BoxBorder" Property="Background" Value="#28FFFFFF"/>
+                                <Setter TargetName="BoxBorder" Property="BorderBrush" Value="#CC38BDF8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- iOS / Liquid Glass Toggle Switch -->
+        <Style x:Key="CalGlassToggle" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="Track"
+                                    Width="36" Height="20"
+                                    CornerRadius="10"
+                                    Background="#26FFFFFF"
+                                    BorderBrush="#48FFFFFF"
+                                    BorderThickness="1">
+                                <Border x:Name="Thumb"
+                                        Width="14" Height="14"
+                                        CornerRadius="7"
+                                        Background="#F5FFFFFF"
+                                        HorizontalAlignment="Left"
+                                        Margin="2,0,0,0"/>
+                            </Border>
+                            <ContentPresenter Margin="7,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="#CC38BDF8"/>
+                                <Setter TargetName="Track" Property="BorderBrush" Value="#EEBAE6FD"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,2,0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dark Liquid Glass ComboBox (No white Windows chrome!) -->
+        <Style x:Key="CalGlassComboBoxItem" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="#F2FFFFFF"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Padding" Value="10,6.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="ItemBd" CornerRadius="8" Background="Transparent" Padding="{TemplateBinding Padding}" Margin="2,1">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBd" Property="Background" Value="#3838BDF8"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBd" Property="Background" Value="#4838BDF8"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CalGlassComboBox" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#FAFFFFFF"/>
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource CalGlassComboBoxItem}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="ToggleButton"
+                                          Focusable="False"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ClickMode="Press">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="ComboBd"
+                                                CornerRadius="10"
+                                                MinHeight="32"
+                                                Background="#1EFFFFFF"
+                                                BorderBrush="#3CFFFFFF"
+                                                BorderThickness="1"
+                                                Padding="10,5">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="1" Text="▾" FontSize="11.5" Foreground="#B8E2E8F0"
+                                                           VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ComboBd" Property="Background" Value="#28FFFFFF"/>
+                                                <Setter TargetName="ComboBd" Property="BorderBrush" Value="#667DD3FC"/>
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="ComboBd" Property="BorderBrush" Value="#CC38BDF8"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+
+                            <ContentPresenter x:Name="ContentSite"
+                                              IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                              Margin="10,0,28,0"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"/>
+
+                            <Popup x:Name="Popup"
+                                   Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade"
+                                   VerticalOffset="4">
+                                <Border MinWidth="{TemplateBinding ActualWidth}"
+                                        MaxHeight="200"
+                                        CornerRadius="12"
+                                        Background="#F50B1221"
+                                        BorderBrush="#777DD3FC"
+                                        BorderThickness="1"
+                                        Padding="4">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.62"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- 10px ambient shadow bleed buffer so soft drop-shadow & 24px corners never clip near screen edges -->
+    <Grid x:Name="RootGrid" Margin="10">
+        <!-- Soft Multi-Layer Diffused Ambient Drop Shadow -->
+        <Border CornerRadius="24" Background="#04000000" IsHitTestVisible="False">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="20" ShadowDepth="5" Direction="270" Opacity="0.38" Color="#01040D"/>
+            </Border.Effect>
+        </Border>
+
+        <!-- Layer 1: Liquid Glass Dark Translucent Base rgba(16, 24, 40, 0.35) (#59101828) + Asymmetric 1px Specular Rim (CornerRadius=24) -->
+        <Border x:Name="GlassBodyBorder"
+                CornerRadius="24"
+                BorderThickness="1">
+            <Border.Background>
+                <LinearGradientBrush x:Name="GlassBodyBrush" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#64101828" Offset="0.0"/>
+                    <GradientStop Color="#59101828" Offset="0.52"/>
+                    <GradientStop Color="#66162038" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.BorderBrush>
+                <!-- Asymmetric 1px Specular Rim: top-left rgba(255,255,255,0.65) -> bottom-right rgba(255,255,255,0.10) -->
+                <LinearGradientBrush x:Name="OuterRimBrush" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#A6FFFFFF" Offset="0.00"/>
+                    <GradientStop Color="#48BAE6FD" Offset="0.38"/>
+                    <GradientStop Color="#28C084FC" Offset="0.72"/>
+                    <GradientStop Color="#1AFFFFFF" Offset="1.00"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
+
+        <!-- Layer 2: Thin Inner White Inset Bevel (thick curved optical glass edge illusion) -->
+        <Border CornerRadius="23"
+                Margin="1"
+                BorderThickness="0.9"
+                IsHitTestVisible="False">
+            <Border.BorderBrush>
+                <LinearGradientBrush x:Name="InnerRimBrush" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#50FFFFFF" Offset="0.0"/>
+                    <GradientStop Color="#0DFFFFFF" Offset="0.5"/>
+                    <GradientStop Color="#247DD3FC" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
+
+        <!-- Layer 3: Wet-Glass Curved Upper Meniscus Reflection -->
+        <Border Height="62"
+                VerticalAlignment="Top"
+                CornerRadius="23,23,54,54"
+                Margin="1,1,1,0"
+                IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush x:Name="SheenBrush" StartPoint="0.38,0" EndPoint="0.55,1">
+                    <GradientStop Color="#36FFFFFF" Offset="0.0"/>
+                    <GradientStop Color="#0EFFFFFF" Offset="0.55"/>
+                    <GradientStop Color="#00FFFFFF" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Layer 4: Bottom Caustic Light Bounce -->
+        <Border Height="18"
+                VerticalAlignment="Bottom"
+                CornerRadius="0,0,23,23"
+                Margin="1,0,1,1"
+                IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush x:Name="CausticBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                    <GradientStop Color="#00FFFFFF" Offset="0.0"/>
+                    <GradientStop Color="#22BAE6FD" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- MAIN WIDGET CONTENT (Refined vertical padding for clean breathing room) -->
+        <Grid Margin="15,12,15,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ROW 0: HEADER (Current Day / Date / Month + Hover-Only Controls) -->
+            <Grid Grid.Row="0" Margin="2,0,0,8" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Clickable Date Title (Click to toggle Mini Month Expanded View; Drag to move) -->
+                <StackPanel x:Name="HeaderTitleArea"
+                            Grid.Column="0"
+                            Cursor="Hand"
+                            Background="Transparent"
+                            ToolTip="Nhấp để đóng/mở Lịch tháng mini • Kéo để di chuyển"
+                            MouseLeftButtonDown="HeaderTitleArea_MouseLeftButtonDown">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Mini Calendar Accent Icon -->
+                        <Border Width="8" Height="8" CornerRadius="4" Background="#FF38BDF8" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="HeaderDateText"
+                                   Text="Thứ Năm, 24 Tháng 12"
+                                   FontFamily="Segoe UI Variable Display, Segoe UI"
+                                   FontSize="15.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FAFFFFFF"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <TextBlock x:Name="HeaderSubText"
+                               Text="Lịch sắp tới"
+                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                               FontSize="11"
+                               Foreground="#B4CBD5E1"
+                               Margin="15,1,0,0"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <!-- Hover-Only Widget Controls (Hidden by default: Opacity=0) -->
+                <StackPanel x:Name="HoverControls"
+                            Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Top"
+                            Opacity="0">
+                    <!-- Drag Move Handle (⠿) -->
+                    <Border x:Name="DragGripArea"
+                            Width="20" Height="24"
+                            Background="Transparent"
+                            Cursor="SizeAll"
+                            ToolTip="Kéo để di chuyển widget"
+                            MouseLeftButtonDown="DragGrip_MouseLeftButtonDown">
+                        <TextBlock Text="⠿" FontSize="11.5" Foreground="#CCE2E8F0"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <!-- Add New Event (＋) -->
+                    <Button x:Name="AddEventBtn"
+                            Style="{StaticResource CalIconBtn}"
+                            ToolTip="Thêm sự kiện mới lên Google Calendar"
+                            Margin="0,0,2,0"
+                            Click="AddEventBtn_Click">
+                        <TextBlock x:Name="AddEventIconText"
+                                   Text="＋"
+                                   FontSize="13.5"
+                                   FontWeight="Bold"
+                                   Foreground="#7DD3FC"
+                                   Margin="0,-1,0,0"/>
+                    </Button>
+
+                    <!-- Expand / Collapse Mini Month (📅) -->
+                    <Button x:Name="ExpandToggleBtn"
+                            Style="{StaticResource CalIconBtn}"
+                            ToolTip="Mở rộng / Thu gọn Lịch tháng mini"
+                            Margin="0,0,2,0"
+                            Click="ExpandToggleBtn_Click">
+                        <TextBlock x:Name="ExpandIconText"
+                                   Text="▾"
+                                   FontSize="13.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="#F5FFFFFF"
+                                   Margin="0,-1,0,0"/>
+                    </Button>
+
+                    <!-- Manual Sync / Refresh (↻) -->
+                    <Button x:Name="RefreshBtn"
+                            Style="{StaticResource CalIconBtn}"
+                            ToolTip="Đồng bộ lịch ngay"
+                            Margin="0,0,2,0"
+                            Click="RefreshBtn_Click">
+                        <TextBlock x:Name="RefreshIconText"
+                                   Text="↻"
+                                   FontSize="13.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="#F5FFFFFF"
+                                   RenderTransformOrigin="0.5,0.5">
+                            <TextBlock.RenderTransform>
+                                <RotateTransform x:Name="RefreshSpinTransform" Angle="0"/>
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
+                    </Button>
+
+                    <!-- Pin / Lock Move -->
+                    <Button x:Name="PinLockBtn"
+                            Style="{StaticResource CalIconBtn}"
+                            ToolTip="Ghim khóa vị trí / Mở khóa di chuyển"
+                            Margin="0,0,2,0"
+                            Click="PinLockBtn_Click">
+                        <Path x:Name="PinIconPath"
+                              Data="M 5,1.2 L 9.5,1.2 L 8.6,4.6 L 10.4,6.4 L 10.4,7.3 L 7.7,7.3 L 7.7,11.5 L 6.8,11.5 L 6.8,7.3 L 4.1,7.3 L 4.1,6.4 L 5.9,4.6 Z"
+                              Stroke="#F0FFFFFF"
+                              StrokeThickness="1.15"
+                              Fill="Transparent"
+                              RenderTransformOrigin="0.5,0.5">
+                            <Path.RenderTransform>
+                                <RotateTransform x:Name="PinRotate" Angle="38"/>
+                            </Path.RenderTransform>
+                        </Path>
+                    </Button>
+
+                    <!-- Calendar Settings (⚙) -->
+                    <Button x:Name="SettingsBtn"
+                            Style="{StaticResource CalIconBtn}"
+                            ToolTip="Cài đặt Google Calendar (OAuth 2.0 / iCal .ics)"
+                            Click="SettingsBtn_Click">
+                        <TextBlock Text="⚙" FontSize="12.5" Foreground="#F5FFFFFF"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- ROW 1: EXPANDED MINI MONTH CALENDAR GRID (Collapsed in Compact Mode) -->
+            <Border x:Name="MiniMonthCard"
+                    Grid.Row="1"
+                    Visibility="Collapsed"
+                    CornerRadius="16"
+                    Background="#1CFFFFFF"
+                    BorderBrush="#46FFFFFF"
+                    BorderThickness="0.9"
+                    Padding="10,8,10,8"
+                    Margin="0,0,0,10">
+                <StackPanel>
+                    <!-- Month Navigation Bar -->
+                    <Grid Margin="2,0,2,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Button Grid.Column="0"
+                                Style="{StaticResource CalIconBtn}"
+                                Width="22" Height="22"
+                                ToolTip="Tháng trước"
+                                Click="PrevMonthBtn_Click">
+                            <TextBlock Text="‹" FontSize="15" Foreground="#F0FFFFFF" Margin="0,-2,0,0"/>
+                        </Button>
+
+                        <Button Grid.Column="1"
+                                Cursor="Hand"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                HorizontalAlignment="Center"
+                                ToolTip="Nhấp để quay về Hôm nay &amp; xem Lịch sắp tới"
+                                Click="JumpTodayBtn_Click">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border CornerRadius="8" Padding="8,2" Background="Transparent">
+                                        <TextBlock x:Name="MonthYearTitle"
+                                                   Text="{TemplateBinding Content}"
+                                                   FontFamily="Segoe UI Variable Display, Segoe UI"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#FAFFFFFF"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button Grid.Column="2"
+                                Style="{StaticResource CalIconBtn}"
+                                Width="22" Height="22"
+                                ToolTip="Tháng sau"
+                                Click="NextMonthBtn_Click">
+                            <TextBlock Text="›" FontSize="15" Foreground="#F0FFFFFF" Margin="0,-2,0,0"/>
+                        </Button>
+                    </Grid>
+
+                    <!-- Weekday Headers (T2 .. CN) -->
+                    <UniformGrid Columns="7" Margin="0,0,0,4">
+                        <TextBlock Text="T2" FontSize="10" FontWeight="SemiBold" Foreground="#99CBD5E1" HorizontalAlignment="Center"/>
+                        <TextBlock Text="T3" FontSize="10" FontWeight="SemiBold" Foreground="#99CBD5E1" HorizontalAlignment="Center"/>
+                        <TextBlock Text="T4" FontSize="10" FontWeight="SemiBold" Foreground="#99CBD5E1" HorizontalAlignment="Center"/>
+                        <TextBlock Text="T5" FontSize="10" FontWeight="SemiBold" Foreground="#99CBD5E1" HorizontalAlignment="Center"/>
+                        <TextBlock Text="T6" FontSize="10" FontWeight="SemiBold" Foreground="#99CBD5E1" HorizontalAlignment="Center"/>
+                        <TextBlock Text="T7" FontSize="10" FontWeight="SemiBold" Foreground="#997DD3FC" HorizontalAlignment="Center"/>
+                        <TextBlock Text="CN" FontSize="10" FontWeight="SemiBold" Foreground="#99F472B6" HorizontalAlignment="Center"/>
+                    </UniformGrid>
+
+                    <!-- 6x7 Day Cells Grid -->
+                    <UniformGrid x:Name="MonthDaysGrid" Columns="7"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ROW 2: EVENTS AGENDA LIST OR INLINE SETTINGS OVERLAY -->
+            <Grid Grid.Row="2">
+                <!-- AGENDA LIST VIEW -->
+                <ScrollViewer x:Name="AgendaScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,2,2">
+                    <StackPanel x:Name="EventsStackPanel" Margin="0,0,2,0"/>
+                </ScrollViewer>
+
+                <!-- SETTINGS OVERLAY PANEL (OAuth 2.0 & iCal .ics Configuration) -->
+                <Border x:Name="SettingsOverlay"
+                        Visibility="Collapsed"
+                        CornerRadius="16"
+                        Background="#E80F172A"
+                        BorderBrush="#667DD3FC"
+                        BorderThickness="1"
+                        Padding="13,11">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,9">
+                                <TextBlock Text="Kết nối Google Calendar"
+                                           FontFamily="Segoe UI Variable Display, Segoe UI"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#FAFFFFFF"
+                                           VerticalAlignment="Center"/>
+                                <Button Style="{StaticResource CalIconBtn}"
+                                        Width="22" Height="22"
+                                        HorizontalAlignment="Right"
+                                        ToolTip="Đóng cài đặt"
+                                        Click="CloseSettingsBtn_Click">
+                                    <TextBlock Text="✕" FontSize="11" Foreground="#E0FFFFFF"/>
+                                </Button>
+                            </DockPanel>
+
+                            <!-- Mode Selector Pills -->
+                            <UniformGrid Columns="2" Margin="0,0,0,10">
+                                <Button x:Name="ModeIcsBtn"
+                                        Style="{StaticResource CalPillBtn}"
+                                        Margin="0,0,4,0"
+                                        Content="🔗 Link iCal (.ics)"
+                                        Click="ModeIcsBtn_Click"/>
+                                <Button x:Name="ModeOAuthBtn"
+                                        Style="{StaticResource CalPillBtn}"
+                                        Margin="4,0,0,0"
+                                        Content="🔐 Google OAuth 2.0"
+                                        Click="ModeOAuthBtn_Click"/>
+                            </UniformGrid>
+
+                            <!-- PANEL A: iCal (.ics) Secret URL -->
+                            <StackPanel x:Name="IcsConfigPanel">
+                                <DockPanel Margin="0,0,0,5">
+                                    <TextBlock Text="Dán link iCal (.ics) (mỗi dòng 1 lịch):"
+                                               FontSize="11"
+                                               Foreground="#B8CBD5E1"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Text="Mở cài đặt GCal ↗"
+                                               FontSize="10.5"
+                                               Foreground="#7DD3FC"
+                                               Cursor="Hand"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"
+                                               ToolTip="Mở cài đặt Google Calendar để lấy Secret address in iCal format"
+                                               MouseLeftButtonDown="OpenGCalSettingsLink_Click"/>
+                                </DockPanel>
+                                <TextBox x:Name="IcsUrlBox"
+                                         Style="{StaticResource CalGlassTextBox}"
+                                         Tag="https://calendar.google.com/.../basic.ics"
+                                         AcceptsReturn="True"
+                                         Height="54"
+                                         TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto"
+                                         FontSize="11.2"
+                                         Margin="0,0,0,8"/>
+                                <Button Style="{StaticResource CalPrimaryBtn}"
+                                        HorizontalAlignment="Stretch"
+                                        Click="SaveAndSyncIcsBtn_Click">
+                                    <TextBlock Text="✓ Lưu &amp; Đồng bộ ngay"/>
+                                </Button>
+                            </StackPanel>
+
+                            <!-- PANEL B: Google Calendar API (OAuth 2.0 Two-Way) -->
+                            <StackPanel x:Name="OAuthConfigPanel" Visibility="Collapsed">
+                                <DockPanel Margin="0,0,0,5">
+                                    <TextBlock Text="OAuth 2.0 (Đồng bộ 2 chiều):"
+                                               FontSize="11"
+                                               Foreground="#B8CBD5E1"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Text="Tạo Client ID ↗"
+                                               FontSize="10.5"
+                                               Foreground="#7DD3FC"
+                                               Cursor="Hand"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"
+                                               ToolTip="Mở Google Cloud Console -> Credentials -> Create OAuth Client ID (Desktop App)"
+                                               MouseLeftButtonDown="OpenGoogleCloudConsole_Click"/>
+                                </DockPanel>
+                                <TextBlock Text="Client ID:" FontSize="10.5" Foreground="#99CBD5E1" Margin="2,0,0,3"/>
+                                <TextBox x:Name="OAuthClientIdBox"
+                                         Style="{StaticResource CalGlassTextBox}"
+                                         Tag="xxxx.apps.googleusercontent.com"
+                                         FontSize="11.2"
+                                         Margin="0,0,0,7"/>
+                                <TextBlock Text="Client Secret (tùy chọn với Desktop PKCE):" FontSize="10.5" Foreground="#99CBD5E1" Margin="2,0,0,3"/>
+                                <PasswordBox x:Name="OAuthClientSecretBox"
+                                             Style="{StaticResource CalGlassPasswordBox}"
+                                             Margin="0,0,0,9"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="GoogleSignInBtn"
+                                            Grid.Column="0"
+                                            Style="{StaticResource CalPillBtn}"
+                                            Click="GoogleSignInBtn_Click">
+                                        <TextBlock x:Name="GoogleSignInBtnText"
+                                                   Text="🔐 Đăng nhập Google"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#7DD3FC"/>
+                                    </Button>
+                                    <Button x:Name="GoogleSignOutBtn"
+                                            Grid.Column="1"
+                                            Style="{StaticResource CalPillBtn}"
+                                            Margin="6,0,0,0"
+                                            Visibility="Collapsed"
+                                            Content="Đăng xuất"
+                                            Click="GoogleSignOutBtn_Click"/>
+                                </Grid>
+
+                                <!-- Multi-Calendar Toggle List (calendarList.list) -->
+                                <StackPanel x:Name="SubCalendarsSection" Visibility="Collapsed" Margin="0,10,0,0">
+                                    <TextBlock Text="Các lịch hiển thị &amp; đồng bộ:" FontSize="10.8" FontWeight="SemiBold" Foreground="#93C5FD" Margin="0,0,0,5"/>
+                                    <StackPanel x:Name="SubCalendarsListPanel"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Sync Interval & Compact Event Limit -->
+                            <Border BorderBrush="#26FFFFFF" BorderThickness="0,0.85,0,0" Margin="0,10,0,0" Padding="0,8,0,0">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock Text="Chu kỳ đồng bộ:" FontSize="11" Foreground="#B8CBD5E1" VerticalAlignment="Center"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button x:Name="Int2Btn" Style="{StaticResource CalPillBtn}" Padding="6,2.5" Margin="0,0,3,0" Content="2p" Tag="2" Click="IntervalBtn_Click"/>
+                                            <Button x:Name="Int3Btn" Style="{StaticResource CalPillBtn}" Padding="6,2.5" Margin="0,0,3,0" Content="3p" Tag="3" Click="IntervalBtn_Click"/>
+                                            <Button x:Name="Int5Btn" Style="{StaticResource CalPillBtn}" Padding="6,2.5" Margin="0,0,3,0" Content="5p" Tag="5" Click="IntervalBtn_Click"/>
+                                            <Button x:Name="Int10Btn" Style="{StaticResource CalPillBtn}" Padding="6,2.5" Content="10p" Tag="10" Click="IntervalBtn_Click"/>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <DockPanel>
+                                        <TextBlock Text="Sự kiện thu gọn:" FontSize="11" Foreground="#B8CBD5E1" VerticalAlignment="Center"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button x:Name="Max3Btn" Style="{StaticResource CalPillBtn}" Padding="8,2.5" Margin="0,0,4,0" Content="3" Tag="3" Click="MaxEventsBtn_Click"/>
+                                            <Button x:Name="Max4Btn" Style="{StaticResource CalPillBtn}" Padding="8,2.5" Margin="0,0,4,0" Content="4" Tag="4" Click="MaxEventsBtn_Click"/>
+                                            <Button x:Name="Max5Btn" Style="{StaticResource CalPillBtn}" Padding="8,2.5" Content="5" Tag="5" Click="MaxEventsBtn_Click"/>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <TextBlock x:Name="SettingsStatusText"
+                                               Text=""
+                                               FontSize="10.8"
+                                               Foreground="#93C5FD"
+                                               TextWrapping="Wrap"
+                                               Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- INLINE EVENT EDITOR OVERLAY (Liquid Glass Luxury Form) -->
+                <Border x:Name="EventEditorOverlay"
+                        Visibility="Collapsed"
+                        CornerRadius="18"
+                        BorderThickness="1"
+                        Padding="14,12">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#EA0D1526" Offset="0"/>
+                            <GradientStop Color="#F20A1020" Offset="0.6"/>
+                            <GradientStop Color="#EC141F3A" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.BorderBrush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#99FFFFFF" Offset="0"/>
+                            <GradientStop Color="#557DD3FC" Offset="0.5"/>
+                            <GradientStop Color="#33C084FC" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.BorderBrush>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <!-- Header -->
+                            <DockPanel Margin="0,0,0,10">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="7" Height="7" CornerRadius="3.5" Background="#FF38BDF8" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="EditorHeaderTitle"
+                                               Text="Thêm sự kiện mới"
+                                               FontFamily="Segoe UI Variable Display, Segoe UI"
+                                               FontSize="14"
+                                               FontWeight="SemiBold"
+                                               Foreground="#FAFFFFFF"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Button Style="{StaticResource CalIconBtn}"
+                                        Width="24" Height="24"
+                                        HorizontalAlignment="Right"
+                                        ToolTip="Đóng"
+                                        Click="CancelEventEditorBtn_Click">
+                                    <TextBlock Text="✕" FontSize="11" Foreground="#CCF1F5F9"/>
+                                </Button>
+                            </DockPanel>
+
+                            <!-- Title Input (Prominent Rounded Glass Field) -->
+                            <TextBlock Text="TIÊU ĐỀ SỰ KIỆN" FontSize="9.8" FontWeight="SemiBold" Foreground="#94A3B8" Margin="3,0,0,4"/>
+                            <TextBox x:Name="EditorTitleBox"
+                                     Style="{StaticResource CalGlassTextBox}"
+                                     Tag="Nhập tên cuộc họp, lịch học, nhắc hẹn..."
+                                     FontSize="12.5"
+                                     Margin="0,0,0,10"/>
+
+                            <!-- Calendar Selector (Custom Dark Glass ComboBox) -->
+                            <TextBlock Text="LỊCH ĐÍCH" FontSize="9.8" FontWeight="SemiBold" Foreground="#94A3B8" Margin="3,0,0,4"/>
+                            <ComboBox x:Name="EditorCalendarCombo"
+                                      Style="{StaticResource CalGlassComboBox}"
+                                      DisplayMemberPath="Summary"
+                                      SelectedValuePath="Id"
+                                      Margin="0,0,0,10"/>
+
+                            <!-- Date & All-Day Switch -->
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                    <TextBlock Text="NGÀY" FontSize="9.8" FontWeight="SemiBold" Foreground="#94A3B8" Margin="3,0,0,4"/>
+                                    <TextBox x:Name="EditorDateBox"
+                                             Style="{StaticResource CalGlassTextBox}"
+                                             Tag="YYYY-MM-DD hoặc DD/MM/YYYY"/>
+                                </StackPanel>
+                                <CheckBox x:Name="EditorAllDayCheck"
+                                          Grid.Column="1"
+                                          Style="{StaticResource CalGlassToggle}"
+                                          Content="Cả ngày"
+                                          VerticalAlignment="Bottom"
+                                          Margin="0,0,0,6"
+                                          Click="EditorAllDayCheck_Click"/>
+                            </Grid>
+
+                            <!-- Time Range + Quick Duration Pills -->
+                            <StackPanel x:Name="EditorTimeRow" Margin="0,0,0,10">
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="BẮT ĐẦU" FontSize="9.8" FontWeight="SemiBold" Foreground="#94A3B8" Margin="3,0,0,4"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="KẾT THÚC" FontSize="9.8" FontWeight="SemiBold" Foreground="#94A3B8" Margin="3,0,0,4"/>
+
+                                    <TextBox x:Name="EditorStartTimeBox"
+                                             Grid.Row="1" Grid.Column="0"
+                                             Style="{StaticResource CalGlassTextBox}"
+                                             Tag="09:00"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1"
+                                               Text="→" Foreground="#88CBD5E1" FontSize="12.5"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="EditorEndTimeBox"
+                                             Grid.Row="1" Grid.Column="2"
+                                             Style="{StaticResource CalGlassTextBox}"
+                                             Tag="10:00"/>
+                                </Grid>
+
+                                <!-- Quick Duration Chips -->
+                                <StackPanel Orientation="Horizontal" Margin="1,0,0,0">
+                                    <TextBlock Text="Thời lượng:" FontSize="10.2" Foreground="#88CBD5E1" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <Button Style="{StaticResource CalPillBtn}" Padding="8,2.5" FontSize="10.5" Margin="0,0,5,0" Content="+30p" Tag="30" Click="QuickDurationBtn_Click"/>
+                                    <Button Style="{StaticResource CalPillBtn}" Padding="8,2.5" FontSize="10.5" Margin="0,0,5,0" Content="+1h" Tag="60" Click="QuickDurationBtn_Click"/>
+                                    <Button Style="{StaticResource CalPillBtn}" Padding="8,2.5" FontSize="10.5" Margin="0,0,5,0" Content="+2h" Tag="120" Click="QuickDurationBtn_Click"/>
+                                    <Button Style="{StaticResource CalPillBtn}" Padding="8,2.5" FontSize="10.5" Content="+3h" Tag="180" Click="QuickDurationBtn_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Location Input -->
+                            <TextBlock Text="ĐỊA ĐIỂM / LINK HỌP (TÙY CHỌN)" FontSize="9.8" FontWeight="SemiBold" Foreground="#94A3B8" Margin="3,0,0,4"/>
+                            <TextBox x:Name="EditorLocationBox"
+                                     Style="{StaticResource CalGlassTextBox}"
+                                     Tag="📍 Phòng họp, Google Meet, quán cà phê..."
+                                     Margin="0,0,0,10"/>
+
+                            <!-- Color Palette Dots -->
+                            <TextBlock Text="MÀU NHÃN SỰ KIỆN" FontSize="9.8" FontWeight="SemiBold" Foreground="#94A3B8" Margin="3,0,0,5"/>
+                            <WrapPanel x:Name="EditorColorsPanel" Margin="1,0,0,8"/>
+
+                            <!-- Error / Progress Status -->
+                            <TextBlock x:Name="EditorErrorText"
+                                       Text=""
+                                       FontSize="10.8"
+                                       Foreground="#FCA5A5"
+                                       TextWrapping="Wrap"
+                                       Margin="2,0,2,8"/>
+
+                            <!-- Action Buttons -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="EditorSaveBtn"
+                                        Grid.Column="0"
+                                        Style="{StaticResource CalPrimaryBtn}"
+                                        Click="SaveEventEditorBtn_Click">
+                                    <TextBlock Text="✓ Lưu lên Google"/>
+                                </Button>
+                                <Button x:Name="EditorDeleteBtn"
+                                        Grid.Column="1"
+                                        Style="{StaticResource CalDangerBtn}"
+                                        Margin="7,0,0,0"
+                                        Visibility="Collapsed"
+                                        Click="DeleteEventEditorBtn_Click">
+                                    <TextBlock Text="🗑 Xóa"/>
+                                </Button>
+                                <Button Grid.Column="2"
+                                        Style="{StaticResource CalPillBtn}"
+                                        Padding="12,7"
+                                        Margin="7,0,0,0"
+                                        Content="Hủy"
+                                        Click="CancelEventEditorBtn_Click"/>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- ROW 3: SUBTLE CONNECT BANNER (Only visible when unconfigured & showing preview sample events) -->
+            <Border x:Name="ConnectPromptBanner"
+                    Grid.Row="3"
+                    Visibility="Collapsed"
+                    CornerRadius="11"
+                    Background="#2038BDF8"
+                    BorderBrush="#557DD3FC"
+                    BorderThickness="0.85"
+                    Padding="10,5"
+                    Margin="0,8,0,0"
+                    Cursor="Hand"
+                    MouseLeftButtonDown="ConnectPromptBanner_Click">
+                <DockPanel>
+                    <TextBlock Text="✨ Đang hiển thị lịch mẫu • Bấm để kết nối Google"
+                               FontSize="11"
+                               Foreground="#E0F2FE"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- HOVER-ONLY EDGE RESIZE GRIP (Aligned cleanly with 24px rounded corner) -->
+        <Thumb x:Name="ResizeThumb"
+               Width="17" Height="17"
+               HorizontalAlignment="Right" VerticalAlignment="Bottom"
+               Margin="0,0,8,8"
+               Cursor="SizeNWSE"
+               Opacity="0"
+               DragDelta="ResizeThumb_DragDelta">
+            <Thumb.Template>
+                <ControlTemplate TargetType="Thumb">
+                    <Grid Background="Transparent">
+                        <Path Data="M 13,4 A 9,9 0 0 1 4,13"
+                              Stroke="#BBFFFFFF" StrokeThickness="1.3"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </Grid>
+                </ControlTemplate>
+            </Thumb.Template>
+        </Thumb>
+    </Grid>
+</Window>

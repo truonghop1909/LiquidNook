@@ -1,0 +1,17 @@
+<Window x:Class="LiquidNook.AquariumWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LiquidNook"
+        Title="Liquid Nook — Aquarium Overlay"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Focusable="False"
+        IsHitTestVisible="False">
+    <Grid IsHitTestVisible="False" Background="Transparent">
+        <local:AquariumCanvas x:Name="FishCanvas"/>
+    </Grid>
+</Window>

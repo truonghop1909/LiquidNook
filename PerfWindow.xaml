@@ -1,0 +1,380 @@
+<Window x:Class="LiquidNook.PerfWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LiquidNook"
+        Title="System Monitor"
+        Width="420"
+        Height="224"
+        MinWidth="360"
+        MinHeight="195"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        MouseEnter="Window_MouseEnter"
+        MouseLeave="Window_MouseLeave">
+
+    <!-- 10px margin for realistic soft diffused floating drop shadow (exact 420px column match with Notebook!) -->
+    <Grid Margin="10">
+        <Border CornerRadius="24" Background="#04000000" IsHitTestVisible="False">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="22" ShadowDepth="6" Direction="270" Opacity="0.42" Color="#01040D"/>
+            </Border.Effect>
+        </Border>
+
+        <!-- THICK VOLUMETRIC 8px LIQUID GLASS CARD WITH PROFOUND EDGE REFRACTION & CAUSTIC RIMS -->
+        <Border CornerRadius="24" BorderThickness="1.4">
+            <Border.Background>
+                <LinearGradientBrush x:Name="GlassBodyBrush" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#3AFFFFFF" Offset="0.0"/>
+                    <GradientStop Color="#1C0F172A" Offset="0.48"/>
+                    <GradientStop Color="#347DD3FC" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.BorderBrush>
+                <LinearGradientBrush x:Name="OuterRimBrush" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#FFFFFFFF" Offset="0.00"/>
+                    <GradientStop Color="#78BAE6FD" Offset="0.32"/>
+                    <GradientStop Color="#4EC084FC" Offset="0.68"/>
+                    <GradientStop Color="#E6E0F2FE" Offset="1.00"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
+
+        <!-- Volumetric 6.5px Curved Glass Wall Cushion -->
+        <Border CornerRadius="22.6" Margin="1.4" BorderThickness="5.2" IsHitTestVisible="False">
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#52FFFFFF" Offset="0.00"/>
+                    <GradientStop Color="#3638BDF8" Offset="0.28"/>
+                    <GradientStop Color="#18FFFFFF" Offset="0.52"/>
+                    <GradientStop Color="#3AC084FC" Offset="0.78"/>
+                    <GradientStop Color="#4EBAE6FD" Offset="1.00"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
+
+        <!-- Inner Optical Depth Trough -->
+        <Border CornerRadius="17.8" Margin="6.2" BorderThickness="1.2" BorderBrush="#26020617" IsHitTestVisible="False"/>
+
+        <!-- Inner Caustic Specular Lip -->
+        <Border CornerRadius="16.8" Margin="7.2" BorderThickness="0.95" IsHitTestVisible="False">
+            <Border.BorderBrush>
+                <LinearGradientBrush x:Name="InnerRimBrush" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#C4FFFFFF" Offset="0.0"/>
+                    <GradientStop Color="#24FFFFFF" Offset="0.5"/>
+                    <GradientStop Color="#88E0F2FE" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
+
+        <!-- Upper Curved Dome Specular Glare -->
+        <Border Height="68"
+                VerticalAlignment="Top"
+                CornerRadius="17,17,60,60"
+                Margin="7,7,7,0"
+                IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush x:Name="SheenBrush" StartPoint="0.38,0" EndPoint="0.55,1">
+                    <GradientStop Color="#48FFFFFF" Offset="0.0"/>
+                    <GradientStop Color="#14FFFFFF" Offset="0.52"/>
+                    <GradientStop Color="#00FFFFFF" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Bottom Caustic Light Dispersion -->
+        <Border Height="20"
+                VerticalAlignment="Bottom"
+                CornerRadius="0,0,17,17"
+                Margin="7,0,7,7"
+                IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush x:Name="CausticBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                    <GradientStop Color="#00FFFFFF" Offset="0.0"/>
+                    <GradientStop Color="#2EC084FC" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- MAIN CONTENT -->
+        <Grid Margin="20,15,20,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header: "System Monitor" + Uptime label + Tiny Pin & Settings Icons -->
+            <Grid Grid.Row="0" Margin="2,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="HeaderTitle"
+                           Grid.Column="0"
+                           Text="System Monitor"
+                           FontFamily="Segoe UI Variable Display, Segoe UI"
+                           FontSize="15.5"
+                           FontWeight="SemiBold"
+                           Foreground="#FAFFFFFF"
+                           VerticalAlignment="Center"/>
+
+                <TextBlock x:Name="UptimeHeaderText"
+                           Grid.Column="1"
+                           Text="Uptime: 00h 00m"
+                           FontFamily="Segoe UI Variable Text, Segoe UI"
+                           FontSize="11.5"
+                           FontWeight="Medium"
+                           Foreground="#C8E2E8F0"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           Margin="10,1,10,0"/>
+
+                <StackPanel x:Name="ActionControls" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Opacity="0.82">
+                    <Button x:Name="LockMoveBtn"
+                            Width="25" Height="25"
+                            Margin="0,0,3,0"
+                            Cursor="Hand"
+                            ToolTip="Ghim khóa vị trí / Mở khóa di chuyển"
+                            Click="LockMoveBtn_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="B" CornerRadius="8" Background="Transparent">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="B" Property="Background" Value="#2CFFFFFF"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <Path x:Name="PinIconPath"
+                              Data="M 6,1.5 L 11,1.5 L 10,5.5 L 12,7.5 L 12,8.5 L 9,8.5 L 9,13.5 L 8,13.5 L 8,8.5 L 5,8.5 L 5,7.5 L 7,5.5 Z"
+                              Stroke="#F0FFFFFF"
+                              StrokeThickness="1.2"
+                              Fill="Transparent"
+                              RenderTransformOrigin="0.5,0.5">
+                            <Path.RenderTransform>
+                                <RotateTransform x:Name="PinRotate" Angle="38"/>
+                            </Path.RenderTransform>
+                        </Path>
+                    </Button>
+
+                    <!-- Settings / Hub Gear-Sliders Icon -->
+                    <Button x:Name="HubBtn"
+                            Width="25" Height="25"
+                            Cursor="Hand"
+                            ToolTip="Mở bảng cài đặt Widget"
+                            Click="HubBtn_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="B" CornerRadius="8" Background="Transparent">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="B" Property="Background" Value="#2CFFFFFF"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <Grid Width="14" Height="14">
+                            <Ellipse Width="6" Height="6" Stroke="{Binding ElementName=MenuIconStroke, Path=Stroke}" StrokeThickness="1.3"/>
+                            <Path x:Name="MenuIconStroke"
+                                  Data="M 7,0.5 L 7,2.5 M 7,11.5 L 7,13.5 M 0.5,7 L 2.5,7 M 11.5,7 L 13.5,7 M 2.3,2.3 L 3.8,3.8 M 10.2,10.2 L 11.7,11.7 M 11.7,2.3 L 10.2,3.8 M 3.8,10.2 L 2.3,11.7"
+                                  Stroke="#F0FFFFFF"
+                                  StrokeThickness="1.25"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"/>
+                        </Grid>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Body: [CPU Ring]  [RAM Ring]  [CPU TEMP Pill + LIVE LOAD Graph] -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- CPU 3D Fluid Glowing Ring -->
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <local:GlassRingGauge x:Name="CpuGauge"/>
+                    <TextBlock x:Name="CpuLabel"
+                               Text="CPU"
+                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               Foreground="#DCE2E8F0"
+                               HorizontalAlignment="Center"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+
+                <!-- RAM 3D Fluid Glowing Ring -->
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <local:GlassRingGauge x:Name="RamGauge"/>
+                    <TextBlock x:Name="RamLabel"
+                               Text="RAM"
+                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               Foreground="#DCE2E8F0"
+                               HorizontalAlignment="Center"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+
+                <!-- Right Column: CPU Temperature Pill + Labeled Vibrant Neon Wave Graph -->
+                <Grid Grid.Column="4" VerticalAlignment="Center">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="38"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="64"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- CPU Temperature Pill ('42°C') -->
+                    <Border x:Name="TempCard"
+                            Grid.Row="0"
+                            CornerRadius="12"
+                            Background="#24FFFFFF"
+                            BorderBrush="#66FFFFFF"
+                            BorderThickness="0.9"
+                            Padding="10,0">
+                        <DockPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <!-- Clean Vector Thermometer Icon -->
+                                <Path Data="M 4.5,2 A 1.8,1.8 0 0 1 8.1,2 L 8.1,8.5 A 3.2,3.2 0 1 1 4.5,8.5 Z M 6.3,5 L 6.3,10.5"
+                                      Stroke="#EE7DD3FC"
+                                      StrokeThickness="1.25"
+                                      StrokeStartLineCap="Round"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,6,0"/>
+                                <TextBlock x:Name="TempSubLabel"
+                                           Text="CPU TEMP"
+                                           FontSize="9.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#B8E2E8F0"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <TextBlock x:Name="TempValueText"
+                                       Text="42°C"
+                                       FontFamily="Segoe UI Variable Display, Segoe UI"
+                                       FontSize="15.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#FAFFFFFF"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Vibrant Glowing Live Wave Graph with Clear Mini Labels -->
+                    <Border x:Name="GraphCard"
+                            Grid.Row="2"
+                            CornerRadius="12"
+                            Background="#1EFFFFFF"
+                            BorderBrush="#58FFFFFF"
+                            BorderThickness="0.9"
+                            ClipToBounds="True">
+                        <Grid>
+                            <!-- Subtle grid lines -->
+                            <Canvas IsHitTestVisible="False" Opacity="0.16">
+                                <Line X1="0" Y1="22" X2="240" Y2="22" Stroke="#FFFFFF" StrokeThickness="0.7"/>
+                                <Line X1="0" Y1="44" X2="240" Y2="44" Stroke="#FFFFFF" StrokeThickness="0.7"/>
+                                <Line X1="35" Y1="0" X2="35" Y2="80" Stroke="#FFFFFF" StrokeThickness="0.7"/>
+                                <Line X1="70" Y1="0" X2="70" Y2="80" Stroke="#FFFFFF" StrokeThickness="0.7"/>
+                                <Line X1="105" Y1="0" X2="105" Y2="80" Stroke="#FFFFFF" StrokeThickness="0.7"/>
+                            </Canvas>
+
+                            <!-- Wave Spline Canvas -->
+                            <Viewbox Stretch="Fill" Margin="0,14,0,0">
+                                <Canvas Width="120" Height="50">
+                                    <Path x:Name="WaveFillPath">
+                                        <Path.Fill>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="#7822D3EE" Offset="0.0"/>
+                                                <GradientStop Color="#66A855F7" Offset="0.6"/>
+                                                <GradientStop Color="#0CA855F7" Offset="1.0"/>
+                                            </LinearGradientBrush>
+                                        </Path.Fill>
+                                    </Path>
+                                    <!-- Soft Neon Halo Stroke -->
+                                    <Path x:Name="WaveGlowPath"
+                                          StrokeThickness="4.2"
+                                          Opacity="0.32"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round">
+                                        <Path.Stroke>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="#FF22D3EE" Offset="0.0"/>
+                                                <GradientStop Color="#FF818CF8" Offset="0.5"/>
+                                                <GradientStop Color="#FFE879F9" Offset="1.0"/>
+                                            </LinearGradientBrush>
+                                        </Path.Stroke>
+                                    </Path>
+                                    <!-- Crisp Core Neon Curve -->
+                                    <Path x:Name="WaveStrokePath"
+                                          StrokeThickness="1.75"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round">
+                                        <Path.Stroke>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="#FF67E8F9" Offset="0.0"/>
+                                                <GradientStop Color="#FFA5B4FC" Offset="0.5"/>
+                                                <GradientStop Color="#FFF0ABFC" Offset="1.0"/>
+                                            </LinearGradientBrush>
+                                        </Path.Stroke>
+                                    </Path>
+                                </Canvas>
+                            </Viewbox>
+
+                            <!-- Clear Mini Labels Overlay -->
+                            <DockPanel VerticalAlignment="Top" Margin="8,4,8,0" IsHitTestVisible="False">
+                                <TextBlock x:Name="GraphTitleLabel"
+                                           Text="LIVE LOAD"
+                                           FontSize="8.5"
+                                           FontWeight="Bold"
+                                           Foreground="#B0E2E8F0"/>
+                                <TextBlock x:Name="GraphPeakLabel"
+                                           Text="60s"
+                                           FontSize="8.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#99BAE6FD"
+                                           HorizontalAlignment="Right"/>
+                            </DockPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <Thumb x:Name="ResizeThumb"
+               Width="16" Height="16"
+               HorizontalAlignment="Right" VerticalAlignment="Bottom"
+               Margin="0,0,10,10"
+               Cursor="SizeNWSE"
+               Opacity="0"
+               DragDelta="ResizeThumb_DragDelta">
+            <Thumb.Template>
+                <ControlTemplate TargetType="Thumb">
+                    <Grid Background="Transparent">
+                        <Path Data="M 12,4 A 8,8 0 0 1 4,12"
+                              Stroke="#BBFFFFFF" StrokeThickness="1.25"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </Grid>
+                </ControlTemplate>
+            </Thumb.Template>
+        </Thumb>
+    </Grid>
+</Window>
