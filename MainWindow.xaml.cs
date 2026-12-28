@@ -27,6 +27,12 @@ public partial class MainWindow : Window
 
     private readonly DispatcherTimer _saveDebounceTimer;
     private readonly TranslateTransform _ruledLinesTransform = new();
+    private NoteInputMode _lastVietnameseMode = NoteInputMode.Telex;
+
+    private const uint MSGFLT_ALLOW = 1;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool ChangeWindowMessageFilterEx(IntPtr hWnd, uint msg, uint action, IntPtr pChangeFilterStruct);
 
     public MainWindow(WidgetState state, Action onGlobalSettingsChanged, Action onOpenHub, Action onExitApp)
     {
@@ -36,6 +42,12 @@ public partial class MainWindow : Window
         _onGlobalSettingsChanged = onGlobalSettingsChanged;
         _onOpenHub = onOpenHub;
         _onExitApp = onExitApp;
+
+        if (_state.NoteInputMode != NoteInputMode.Off)
+            _lastVietnameseMode = _state.NoteInputMode;
+
+        VietnameseInputEngine.Attach(NoteTextBox, () => _state.NoteInputMode);
+        VietnameseInputEngine.Attach(TitleTextBox, () => _state.NoteInputMode);
 
         _saveDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(380) };
         _saveDebounceTimer.Tick += (_, _) =>
@@ -47,6 +59,7 @@ public partial class MainWindow : Window
         ApplyLoadedState();
 
         SourceInitialized += MainWindow_SourceInitialized;
+        PreviewKeyDown += MainWindow_PreviewKeyDown;
         LocationChanged += (_, _) => ScheduleSave();
         SizeChanged += (_, _) => ScheduleSave();
         Deactivated += MainWindow_Deactivated;
@@ -60,8 +73,102 @@ public partial class MainWindow : Window
         NativeInterop.HideFromAltTab(_hwnd);
         NativeInterop.SetBlurEffect(_hwnd, NativeInterop.AccentState.ACCENT_DISABLED, 0);
 
+        // Allow external IMEs (UniKey / EVKey / Windows IME) message-based input across UIPI when uiAccess="true"
+        AllowUipiInputMessages(_hwnd);
+
         RefreshAppearance();
         _isInitializing = false;
+    }
+
+    private static void AllowUipiInputMessages(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return;
+        ReadOnlySpan<uint> msgs =
+        [
+            0x0100, // WM_KEYDOWN
+            0x0101, // WM_KEYUP
+            0x0102, // WM_CHAR
+            0x0109, // WM_UNICHAR
+            0x010D, // WM_IME_STARTCOMPOSITION
+            0x010E, // WM_IME_ENDCOMPOSITION
+            0x010F, // WM_IME_COMPOSITION
+            0x0286, // WM_IME_CHAR
+            0x0302  // WM_PASTE
+        ];
+        foreach (uint m in msgs)
+        {
+            try { ChangeWindowMessageFilterEx(hwnd, m, MSGFLT_ALLOW, IntPtr.Zero); }
+            catch { /* Ignore on older/restricted systems */ }
+        }
+    }
+
+    private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        // Alt+Z toggles built-in Vietnamese input (just like UniKey/EVKey)
+        if (Keyboard.Modifiers == ModifierKeys.Alt && e.Key == Key.System && e.SystemKey == Key.Z)
+        {
+            if (_state.NoteInputMode == NoteInputMode.Off)
+                SetNoteInputMode(_lastVietnameseMode);
+            else
+                SetNoteInputMode(NoteInputMode.Off);
+
+            e.Handled = true;
+        }
+    }
+
+    private void InputModeButton_Click(object sender, RoutedEventArgs e)
+    {
+        var next = _state.NoteInputMode switch
+        {
+            NoteInputMode.Telex => NoteInputMode.Vni,
+            NoteInputMode.Vni => NoteInputMode.Off,
+            _ => NoteInputMode.Telex
+        };
+        SetNoteInputMode(next);
+    }
+
+    private void SetNoteInputMode(NoteInputMode mode)
+    {
+        _state.NoteInputMode = mode;
+        if (mode != NoteInputMode.Off)
+            _lastVietnameseMode = mode;
+
+        UpdateInputModeBadge();
+        StorageService.Save(_state);
+
+        string badgeText = mode switch
+        {
+            NoteInputMode.Telex => "Bộ gõ: Telex (VN)",
+            NoteInputMode.Vni => "Bộ gõ: VNI (VN)",
+            _ => "Bộ gõ: Tắt (EN)"
+        };
+        FlashStatusBadge(badgeText);
+    }
+
+    private void UpdateInputModeBadge()
+    {
+        var p = GlassThemeHelper.GetPalette(_state.Theme);
+        switch (_state.NoteInputMode)
+        {
+            case NoteInputMode.Telex:
+                InputModeLabel.Text = "VN";
+                InputModeLabel.Foreground = new SolidColorBrush(WpfColor.FromRgb(0xE0, 0xF2, 0xFE));
+                InputModeButton.Background = new SolidColorBrush(WpfColor.FromArgb(0x36, 0x38, 0xBD, 0xF8));
+                InputModeButton.BorderBrush = new SolidColorBrush(WpfColor.FromArgb(0x95, 0x7D, 0xD3, 0xFC));
+                break;
+            case NoteInputMode.Vni:
+                InputModeLabel.Text = "VNI";
+                InputModeLabel.Foreground = new SolidColorBrush(WpfColor.FromRgb(0xF3, 0xE8, 0xFF));
+                InputModeButton.Background = new SolidColorBrush(WpfColor.FromArgb(0x36, 0xC0, 0x84, 0xFC));
+                InputModeButton.BorderBrush = new SolidColorBrush(WpfColor.FromArgb(0x95, 0xD8, 0xB4, 0xFE));
+                break;
+            default:
+                InputModeLabel.Text = "EN";
+                InputModeLabel.Foreground = new SolidColorBrush(p.SubTextColor);
+                InputModeButton.Background = new SolidColorBrush(WpfColor.FromArgb(0x18, 0xFF, 0xFF, 0xFF));
+                InputModeButton.BorderBrush = new SolidColorBrush(WpfColor.FromArgb(0x44, 0xFF, 0xFF, 0xFF));
+                break;
+        }
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -108,6 +215,7 @@ public partial class MainWindow : Window
 
         ApplyFontSize(_state.FontSize);
         UpdateModeVisibility();
+        UpdateInputModeBadge();
     }
 
     private void BuildChecklistFromContent(string rawContent)
@@ -175,6 +283,8 @@ public partial class MainWindow : Window
             SelectionBrush = new SolidColorBrush(WpfColor.FromArgb(0x55, 0x38, 0xBD, 0xF8)),
             Padding = new Thickness(0, 1, 2, 1)
         };
+        InputMethod.SetIsInputMethodEnabled(tb, true);
+        VietnameseInputEngine.Attach(tb, () => _state.NoteInputMode);
 
         void SyncRowVisual()
         {
@@ -345,6 +455,7 @@ public partial class MainWindow : Window
         PinIconPath.Stroke = _state.AllowMove ? subBrush : new SolidColorBrush(WpfColor.FromRgb(0x38, 0xBD, 0xF8));
         PinIconPath.Fill = _state.AllowMove ? Brushes.Transparent : new SolidColorBrush(WpfColor.FromArgb(0x55, 0x38, 0xBD, 0xF8));
         PinRotate.Angle = _state.AllowMove ? 38 : 0;
+        UpdateInputModeBadge();
 
         TopDragStrip.Cursor = _state.AllowMove ? Cursors.SizeAll : Cursors.Arrow;
         HeaderBar.Cursor = _state.AllowMove ? Cursors.SizeAll : Cursors.Arrow;
@@ -515,8 +626,11 @@ public partial class MainWindow : Window
         if (showBadge) FlashSavedBadge();
     }
 
-    private void FlashSavedBadge()
+    private void FlashSavedBadge() => FlashStatusBadge("Đã lưu");
+
+    private void FlashStatusBadge(string message)
     {
+        SaveStatusText.Text = message;
         var anim = new DoubleAnimationUsingKeyFrames();
         anim.KeyFrames.Add(new EasingDoubleKeyFrame(0.85, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(160))));
         anim.KeyFrames.Add(new EasingDoubleKeyFrame(0.85, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(950))));
@@ -581,6 +695,12 @@ public partial class MainWindow : Window
 
         menu.Items.Add(MakeItem("Đổi tiêu đề Notebook", BeginTitleEdit));
         menu.Items.Add(MakeItem("Cho phép di chuyển & chỉnh cỡ", () => { _state.AllowMove = !_state.AllowMove; _onGlobalSettingsChanged(); }, _state.AllowMove));
+
+        menu.Items.Add(new Separator { Style = sepStyle });
+
+        menu.Items.Add(MakeItem("Bộ gõ tiếng Việt: Telex (VN)", () => SetNoteInputMode(NoteInputMode.Telex), _state.NoteInputMode == NoteInputMode.Telex, "Alt+Z"));
+        menu.Items.Add(MakeItem("Bộ gõ tiếng Việt: VNI", () => SetNoteInputMode(NoteInputMode.Vni), _state.NoteInputMode == NoteInputMode.Vni));
+        menu.Items.Add(MakeItem("Tắt bộ gõ tích hợp (EN / IME ngoài)", () => SetNoteInputMode(NoteInputMode.Off), _state.NoteInputMode == NoteInputMode.Off));
 
         menu.Items.Add(new Separator { Style = sepStyle });
 

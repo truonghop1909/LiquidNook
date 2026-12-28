@@ -171,6 +171,7 @@ public sealed class WidgetState
     public double FontSize { get; set; } = 14.0;
     public bool ChecklistMode { get; set; } = true;
     public bool ShowRuledLines { get; set; } = true;
+    public NoteInputMode NoteInputMode { get; set; } = NoteInputMode.Telex;
     public WindowBounds NoteBounds { get; set; } = new() { Width = 410, Height = 264 };
 
     // Legacy bounds fields

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using LiquidNook.Modules.Neon;
 
 namespace LiquidNook;
 
@@ -400,8 +401,12 @@ internal static class NativeInterop
     public static bool TryGetLeftMouseHold(out POINT screenPoint)
     {
         bool isDown = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
-        if (isDown && GetCursorPos(out screenPoint))
-            return true;
+        if (isDown)
+        {
+            using var dpiScope = PerMonitorDpiScope.Enter();
+            if (GetCursorPos(out screenPoint))
+                return true;
+        }
 
         screenPoint = default;
         return false;

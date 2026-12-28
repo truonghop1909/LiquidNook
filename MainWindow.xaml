@@ -216,6 +216,7 @@
                          VerticalAlignment="Center"
                          CaretBrush="#FFFFFFFF"
                          MaxLength="40"
+                         InputMethod.IsInputMethodEnabled="True"
                          Visibility="Collapsed"
                          KeyDown="TitleTextBox_KeyDown"
                          LostFocus="TitleTextBox_LostFocus"/>
@@ -225,6 +226,39 @@
                             Orientation="Horizontal"
                             VerticalAlignment="Center"
                             Opacity="0.82">
+                    <Button x:Name="InputModeButton"
+                            Height="22"
+                            MinWidth="32"
+                            Focusable="False"
+                            Cursor="Hand"
+                            Margin="0,0,4,0"
+                            ToolTip="Bộ gõ tiếng Việt tích hợp (Telex / VNI / EN) • Bấm để đổi hoặc nhấn Alt+Z"
+                            Click="InputModeButton_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="BadgeBorder"
+                                        CornerRadius="7"
+                                        Padding="6,0"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="0.9">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="BadgeBorder" Property="Opacity" Value="1.0"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <TextBlock x:Name="InputModeLabel"
+                                   Text="VN"
+                                   FontFamily="Segoe UI Variable Text, Segoe UI"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="#F5E0F2FE"/>
+                    </Button>
+
                     <Button x:Name="MoveLockButton"
                             Style="{StaticResource HeaderIconButton}"
                             ToolTip="Ghim khóa vị trí / Mở khóa di chuyển"
@@ -316,6 +350,7 @@
                                  CaretBrush="#FFFFFFFF"
                                  SelectionBrush="#5038BDF8"
                                  Padding="2,1,4,4"
+                                 InputMethod.IsInputMethodEnabled="True"
                                  TextBlock.LineStackingStrategy="BlockLineHeight"
                                  TextBlock.LineHeight="25"
                                  TextChanged="NoteTextBox_TextChanged"

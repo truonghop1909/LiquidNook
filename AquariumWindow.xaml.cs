@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
+using LiquidNook.Modules.Neon;
 
 namespace LiquidNook;
 
@@ -12,6 +13,7 @@ public partial class AquariumWindow : Window
     private readonly DispatcherTimer _powerAndFullscreenTimer;
     private readonly DispatcherTimer _feedPollTimer;
     private IntPtr _hwnd;
+    private PhysRect _overlayPhys;
     private bool _isFullscreenPaused;
     private bool _isSessionLocked;
     private int _powerCheckTicks;
@@ -106,22 +108,26 @@ public partial class AquariumWindow : Window
     {
         var topology = DisplayProfileService.DetectTopology();
         var (overlayPhys, monPhysRects, workPhysRects) = DisplayProfileService.ComputeAquariumPhysicalBounds(topology);
+        _overlayPhys = overlayPhys;
 
         if (_hwnd != IntPtr.Zero)
         {
-            // Position window in EXACT physical virtual-screen pixels so mixed-DPI monitors (e.g. 100% + 125%)
-            // are covered 100% edge-to-edge without DPI scaling drift.
+            // Position window in EXACT physical virtual-screen pixels under Per-Monitor V2 DPI scope
+            // so mixed-DPI monitors (e.g. 125% secondary + 100% primary) align 1:1 edge-to-edge.
             IntPtr insertAfter = _state.AquariumLayer == AquariumLayerMode.AlwaysOnTop
                 ? NativeInterop.HWND_TOPMOST
                 : NativeInterop.HWND_BOTTOM;
-            NativeInterop.SetWindowPos(
-                _hwnd,
-                insertAfter,
-                overlayPhys.Left,
-                overlayPhys.Top,
-                Math.Max(100, overlayPhys.Width),
-                Math.Max(100, overlayPhys.Height),
-                NativeInterop.SWP_NOACTIVATE);
+            using (var dpiScope = PerMonitorDpiScope.Enter())
+            {
+                NativeInterop.SetWindowPos(
+                    _hwnd,
+                    insertAfter,
+                    overlayPhys.Left,
+                    overlayPhys.Top,
+                    Math.Max(100, overlayPhys.Width),
+                    Math.Max(100, overlayPhys.Height),
+                    NativeInterop.SWP_NOACTIVATE);
+            }
         }
         else
         {
@@ -378,7 +384,24 @@ public partial class AquariumWindow : Window
             if (PresentationSource.FromVisual(FishCanvas) is null)
                 return false;
 
-            // PointFromScreen handles negative multi-monitor coordinates and per-monitor DPI cleanly
+            // Project true physical screen coordinates directly into canvas DIPs using _overlayPhys + live DPI
+            // so feeding on mixed-DPI secondary monitors (e.g. 125% secondary + 100% primary) hits the exact cursor pixel.
+            if (_overlayPhys.Width > 0 && _overlayPhys.Height > 0)
+            {
+                DpiScale dpi = VisualTreeHelper.GetDpi(this);
+                double scaleX = dpi.DpiScaleX > 0 ? dpi.DpiScaleX : 1.0;
+                double scaleY = dpi.DpiScaleY > 0 ? dpi.DpiScaleY : 1.0;
+
+                double lx = (screenPt.X - _overlayPhys.Left) / scaleX;
+                double ly = (screenPt.Y - _overlayPhys.Top) / scaleY;
+                if (lx >= 0 && lx <= FishCanvas.ActualWidth &&
+                    ly >= 0 && ly <= FishCanvas.ActualHeight)
+                {
+                    localPt = new Point(lx, ly);
+                    return true;
+                }
+            }
+
             Point pt = FishCanvas.PointFromScreen(new Point(screenPt.X, screenPt.Y));
             if (pt.X >= 0 && pt.X <= FishCanvas.ActualWidth &&
                 pt.Y >= 0 && pt.Y <= FishCanvas.ActualHeight)

@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
+using LiquidNook.Modules.Neon;
 
 namespace LiquidNook;
 
@@ -78,22 +79,32 @@ internal static class DisplayProfileService
         double primaryScreenDipW = Math.Max(1.0, SystemParameters.PrimaryScreenWidth);
         double primaryScreenDipH = Math.Max(1.0, SystemParameters.PrimaryScreenHeight);
 
-        int physW = GetSystemMetrics(SM_CXSCREEN);
-        int physH = GetSystemMetrics(SM_CYSCREEN);
+        int physW;
+        int physH;
+        var rawMonitors = new List<(bool IsPrimary, RECT Mon, RECT Work)>();
+
+        // Enumerate monitors under Per-Monitor V2 DPI awareness so secondary monitors with a different
+        // DPI scale (e.g. 125% secondary + 100% primary) report TRUE 1:1 physical rects and WorkAreas
+        // instead of System-DPI virtualized rects (which caused floating/shrunk Aquarium seabed on secondary screens).
+        using (var dpiScope = PerMonitorDpiScope.Enter())
+        {
+            physW = GetSystemMetrics(SM_CXSCREEN);
+            physH = GetSystemMetrics(SM_CYSCREEN);
+
+            EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (IntPtr hMon, IntPtr _, ref RECT _, IntPtr _) =>
+            {
+                var mi = new MONITORINFOEX { cbSize = Marshal.SizeOf<MONITORINFOEX>() };
+                if (GetMonitorInfo(hMon, ref mi))
+                {
+                    bool isPrimary = (mi.dwFlags & MONITORINFOF_PRIMARY) != 0;
+                    rawMonitors.Add((isPrimary, mi.rcMonitor, mi.rcWork));
+                }
+                return true;
+            }, IntPtr.Zero);
+        }
+
         double scaleX = physW > 0 ? physW / primaryScreenDipW : 1.0;
         double scaleY = physH > 0 ? physH / primaryScreenDipH : 1.0;
-
-        var rawMonitors = new List<(bool IsPrimary, RECT Mon, RECT Work)>();
-        EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (IntPtr hMon, IntPtr _, ref RECT _, IntPtr _) =>
-        {
-            var mi = new MONITORINFOEX { cbSize = Marshal.SizeOf<MONITORINFOEX>() };
-            if (GetMonitorInfo(hMon, ref mi))
-            {
-                bool isPrimary = (mi.dwFlags & MONITORINFOF_PRIMARY) != 0;
-                rawMonitors.Add((isPrimary, mi.rcMonitor, mi.rcWork));
-            }
-            return true;
-        }, IntPtr.Zero);
 
         var monitors = new List<MonitorSnapshot>();
         foreach (var (isPrimary, mon, work) in rawMonitors)
